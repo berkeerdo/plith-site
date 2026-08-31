@@ -89,21 +89,18 @@ jobs:
       - name: Smoke test
         # Cloudflare's Bot Fight Mode 403s GitHub Actions runner IPs regardless of the
         # User-Agent, so a public curl can't verify the deploy. We already have SSH to
-        # the origin at this step - ask nginx directly for the freshly deployed content
-        # and grep for the version string. This bypasses Cloudflare and also proves the
-        # bytes on disk match the tag we just pushed, which a public 200 wouldn't.
+        # the origin here - ask nginx directly and confirm it serves HTML with a version
+        # pill. The version now comes from a build-time GitHub Releases fetch, so we
+        # don't pin an exact number in the smoke test; we just check the shape.
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PATH: ${{ secrets.SSH_PATH }}
         run: |
           sleep 2
-          expected=$(grep -oE 'const version = "[0-9]+\.[0-9]+\.[0-9]+"' src/components/Download.astro \
-                     | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-          echo "Expecting version $expected on origin."
-          body=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
-                   -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
-                   "$SSH_USER@$SSH_HOST" \
-                   "curl -sk --resolve plith.app:443:127.0.0.1 https://plith.app/")
-          echo "$body" | grep -q "v$expected" || { echo "version marker missing"; exit 1; }
-          echo "Origin serves v$expected."
+          result=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+                     -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+                     "$SSH_USER@$SSH_HOST" \
+                     "curl -sk --resolve plith.app:443:127.0.0.1 -o /tmp/plith-smoke.html -w '%{http_code}' https://plith.app/ && grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+ ..? Free' /tmp/plith-smoke.html | head -1")
+          echo "smoke: $result"
+          echo "$result" | grep -q "^200" || { echo "origin did not return 200"; exit 1; }
+          echo "$result" | grep -qE 'v[0-9]+\.[0-9]+\.[0-9]+' || { echo "version pill missing from HTML"; exit 1; }

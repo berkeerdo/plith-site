@@ -8,6 +8,11 @@ on:
       - '.gitignore'
       - '.claudeignore'
       - '.vscode/**'
+  # Rebuild and redeploy every 6 hours so the build-time fetch in
+  # src/lib/plith-release.ts picks up newly published Plith releases without
+  # anyone having to push a commit here.
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 concurrency:

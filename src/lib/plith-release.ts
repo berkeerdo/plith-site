@@ -1,0 +1,81 @@
+/**
+ * Build-time fetch of the latest Plith release from GitHub. Called from Astro
+ * component frontmatter so the version string and download URL rendered into
+ * the static HTML always match the newest release the site is aware of.
+ *
+ * Failure modes (rate-limited, offline builds, GitHub outage) fall back to the
+ * pinned constant below so a hiccup never breaks the deploy. Bump the constant
+ * whenever you cut a release without letting the fetch fail silently forever.
+ */
+
+const FALLBACK_RELEASE: PlithRelease = {
+  version: "0.1.2",
+  downloadUrl: "https://github.com/berkeerdo/Plith/releases/latest",
+  releasePageUrl: "https://github.com/berkeerdo/Plith/releases/latest",
+};
+
+export interface PlithRelease {
+  version: string;
+  downloadUrl: string;
+  releasePageUrl: string;
+}
+
+// Astro imports this module once per build, so the module-level cache turns every
+// caller after the first into a no-network hit.
+let cached: PlithRelease | null = null;
+
+export async function loadPlithRelease(): Promise<PlithRelease> {
+  if (cached) return cached;
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+
+    const res = await fetch(
+      "https://api.github.com/repos/berkeerdo/Plith/releases/latest",
+      {
+        headers: {
+          "User-Agent": "plith-site-build",
+          Accept: "application/vnd.github+json",
+        },
+        signal: controller.signal,
+      },
+    );
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      console.warn(
+        `[plith-release] GitHub API returned ${res.status}; falling back to ${FALLBACK_RELEASE.version}`,
+      );
+      cached = FALLBACK_RELEASE;
+      return cached;
+    }
+
+    const data = (await res.json()) as {
+      tag_name?: string;
+      html_url?: string;
+      assets?: { name?: string; browser_download_url?: string }[];
+    };
+
+    const tag = (data.tag_name ?? "").replace(/^v/i, "").trim();
+    const asset = (data.assets ?? []).find(
+      (a) => a.name && /^Plith-Setup-.*\.exe$/i.test(a.name),
+    );
+
+    cached = {
+      version: tag || FALLBACK_RELEASE.version,
+      downloadUrl: asset?.browser_download_url ?? FALLBACK_RELEASE.downloadUrl,
+      releasePageUrl: data.html_url ?? FALLBACK_RELEASE.releasePageUrl,
+    };
+    console.log(
+      `[plith-release] using v${cached.version} from GitHub Releases`,
+    );
+    return cached;
+  } catch (err) {
+    console.warn(
+      `[plith-release] fetch failed (${err instanceof Error ? err.message : String(err)}); falling back to ${FALLBACK_RELEASE.version}`,
+    );
+    cached = FALLBACK_RELEASE;
+    return cached;
+  }
+}

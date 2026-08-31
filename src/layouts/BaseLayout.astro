@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { loadPlithRelease } from "../lib/plith-release.ts";
 
 export interface Props {
   title?: string;
@@ -18,6 +19,8 @@ const {
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
 const imageUrl = new URL(image, Astro.site).toString();
 
+const release = await loadPlithRelease();
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -31,8 +34,8 @@ const jsonLd = {
   },
   description,
   url: "https://plith.app",
-  downloadUrl: "https://github.com/berkeerdo/Plith/releases/latest",
-  softwareVersion: "0.1.2",
+  downloadUrl: release.downloadUrl,
+  softwareVersion: release.version,
   license: "https://github.com/berkeerdo/Plith/blob/main/LICENSE",
   author: {
     "@type": "Person",

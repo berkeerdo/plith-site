@@ -82,12 +82,23 @@ jobs:
             dist/ "$SSH_USER@$SSH_HOST:$SSH_PATH"
 
       - name: Smoke test
-        # Cloudflare's Bot Fight Mode returns 403 for GitHub Actions runner IPs when the
-        # request uses curl's default User-Agent. Send a plain browser UA and follow any
-        # single redirect so the smoke test reflects what a real visitor would see.
+        # Cloudflare's Bot Fight Mode 403s GitHub Actions runner IPs regardless of the
+        # User-Agent, so a public curl can't verify the deploy. We already have SSH to
+        # the origin at this step - ask nginx directly for the freshly deployed content
+        # and grep for the version string. This bypasses Cloudflare and also proves the
+        # bytes on disk match the tag we just pushed, which a public 200 wouldn't.
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PATH: ${{ secrets.SSH_PATH }}
         run: |
           sleep 2
-          code=$(curl -sL -A "Mozilla/5.0 (compatible; plith-deploy-smoke/1.0)" \
-                       -o /dev/null -w "%{http_code}" https://plith.app/)
-          echo "https://plith.app/ returned $code"
-          test "$code" = "200"
+          expected=$(grep -oE 'const version = "[0-9]+\.[0-9]+\.[0-9]+"' src/components/Download.astro \
+                     | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          echo "Expecting version $expected on origin."
+          body=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+                   -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+                   "$SSH_USER@$SSH_HOST" \
+                   "curl -sk --resolve plith.app:443:127.0.0.1 https://plith.app/")
+          echo "$body" | grep -q "v$expected" || { echo "version marker missing"; exit 1; }
+          echo "Origin serves v$expected."

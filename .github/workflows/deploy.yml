@@ -82,8 +82,12 @@ jobs:
             dist/ "$SSH_USER@$SSH_HOST:$SSH_PATH"
 
       - name: Smoke test
+        # Cloudflare's Bot Fight Mode returns 403 for GitHub Actions runner IPs when the
+        # request uses curl's default User-Agent. Send a plain browser UA and follow any
+        # single redirect so the smoke test reflects what a real visitor would see.
         run: |
           sleep 2
-          code=$(curl -s -o /dev/null -w "%{http_code}" https://plith.app/)
+          code=$(curl -sL -A "Mozilla/5.0 (compatible; plith-deploy-smoke/1.0)" \
+                       -o /dev/null -w "%{http_code}" https://plith.app/)
           echo "https://plith.app/ returned $code"
           test "$code" = "200"

@@ -60,6 +60,12 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build
+        # GITHUB_TOKEN raises the /releases/latest fetch inside plith-release.ts
+        # from the 60 req/hr anonymous limit to the 5000 req/hr authenticated
+        # one — otherwise a shared runner IP hits 403 and the site silently
+        # ships the fallback version.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
       # Secrets pass through env instead of being spliced into the shell

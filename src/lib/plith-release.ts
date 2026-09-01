@@ -9,7 +9,7 @@
  */
 
 const FALLBACK_RELEASE: PlithRelease = {
-  version: "0.1.2",
+  version: "0.1.4",
   downloadUrl: "https://github.com/berkeerdo/Plith/releases/latest",
   releasePageUrl: "https://github.com/berkeerdo/Plith/releases/latest",
 };
@@ -31,13 +31,23 @@ export async function loadPlithRelease(): Promise<PlithRelease> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
 
+    // Unauthenticated GitHub API is rate-limited to 60 req/hr per IP, which
+    // shared CI runners burn through in minutes — the fetch then 403s and every
+    // subsequent build silently ships the fallback version. When the workflow
+    // exposes GITHUB_TOKEN via `env`, we authenticate and get the 5000 req/hr
+    // ceiling instead. Local dev builds without the token still work; they just
+    // fall back to the anonymous limit.
+    const headers: Record<string, string> = {
+      "User-Agent": "plith-site-build",
+      Accept: "application/vnd.github+json",
+    };
+    const token = process.env.GITHUB_TOKEN;
+    if (token) headers.Authorization = `Bearer ${token}`;
+
     const res = await fetch(
       "https://api.github.com/repos/berkeerdo/Plith/releases/latest",
       {
-        headers: {
-          "User-Agent": "plith-site-build",
-          Accept: "application/vnd.github+json",
-        },
+        headers,
         signal: controller.signal,
       },
     );

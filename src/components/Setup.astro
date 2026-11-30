@@ -1,0 +1,36 @@
+---
+import { site } from "../content/site.ts";
+const s = site.setup;
+---
+
+<section class="section setup" id="setup">
+  <div class="wrap">
+    <h2 class="h2">{s.title}</h2>
+    <ol class="points">
+      {s.points.map((p, i) => (
+        <li>
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="langs">
+      <p class="label">{s.languagesTitle}</p>
+      <ul>{s.languages.map((l) => <li>{l}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .points { margin-top: 56px; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .points li { border-top: 1px solid var(--line-strong); padding-top: 20px; }
+  .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--faint); font: 500 12px var(--mono); color: var(--muted); }
+  .points li:first-child .n { background: var(--lime); border-color: var(--lime); color: var(--night); }
+  h3 { margin-top: 18px; font-weight: 600; font-size: 20px; letter-spacing: -.01em; }
+  .points p { margin-top: 8px; color: var(--muted); font-size: 16px; }
+  .langs { margin-top: 80px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: baseline; }
+  .langs ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 28px; font-weight: 600; font-size: clamp(24px, 2.8vw, 38px); letter-spacing: -.02em; }
+  @media (max-width: 1000px) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .points { grid-template-columns: minmax(0, 1fr); } .langs { grid-template-columns: minmax(0, 1fr); } }
+</style>

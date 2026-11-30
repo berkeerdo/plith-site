@@ -1,0 +1,91 @@
+---
+import { site } from "../content/site.ts";
+const s = site.measured;
+---
+
+<section class="section measured" id="measured">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2">{s.title}</h2>
+      <p class="lead">{s.lead}</p>
+    </div>
+
+    <dl class="deck">
+      {s.readings.map((r) => (
+        <div class="reading">
+          <dt class="sr-only">{r.what}</dt>
+          <dd class="value">{r.value}{r.unit && <em> {r.unit}</em>}</dd>
+          <dd class="what">{r.what}</dd>
+          <dd class="where">{r.where}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="meter" data-meter>
+      <div class="meter-head">
+        <p class="label">{s.meter.title}, ms · last 4 s</p>
+        <button type="button" class="btn btn-line run" data-meter-run>{s.meter.button}</button>
+      </div>
+      <div class="stage">
+        <div class="chart">
+          <svg data-meter-svg role="img" aria-label="Frame times of this browser compared with Plith's 4.2 ms frame at 240 Hz">
+            <line class="grid" data-g="16.7"></line><line class="grid" data-g="4.2"></line>
+            <text class="tick" data-t="16.7">16.7</text><text class="tick" data-t="4.2">4.2</text>
+            <line class="plith" data-plith></line>
+            <line class="display" data-display></line>
+            <polyline class="browser" data-browser points=""></polyline>
+          </svg>
+        </div>
+        <div class="mini-desk" aria-hidden="true"><div class="mini-island" data-mini></div></div>
+      </div>
+      <ul class="legend">
+        <li><i class="k-browser"></i>{s.meter.browser}</li>
+        <li><i class="k-display"></i><span data-display-label>{s.meter.display}</span></li>
+        <li><i class="k-plith"></i>{s.meter.plith}</li>
+      </ul>
+      <p class="note">{s.meter.note}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountFrameMeter } from "../scripts/frame-meter.ts";
+  mountFrameMeter();
+</script>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .deck { margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line-strong); padding-top: 28px; position: relative; }
+  .deck::before { content: ""; position: absolute; inset: -1px 0 auto; height: 10px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 24px); }
+  .reading { position: relative; }
+  .reading::before { content: ""; position: absolute; left: 0; top: -42px; width: 1px; height: 14px; background: var(--lime); }
+  .value { font-weight: 600; font-size: clamp(40px, 4.4vw, 60px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  .value em { font-style: normal; color: var(--lime); }
+  .what { margin-top: 10px; font-size: 16px; }
+  .where { margin-top: 8px; font: 400 11px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+
+  .meter { margin-top: 72px; background: var(--night-2); border: 1px solid var(--line); border-radius: 8px; padding: clamp(20px, 3vw, 32px); }
+  .meter-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .run { min-height: 44px; }
+  .stage { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: stretch; }
+  .chart { position: relative; height: 220px; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .grid { stroke: var(--line); stroke-width: 1; }
+  .tick { fill: var(--faint); font: 400 10px var(--mono); }
+  .plith { stroke: var(--lime); stroke-width: 2; }
+  .browser { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+  .mini-desk { position: relative; background: var(--desk); border-radius: 6px; overflow: hidden; min-height: 160px; }
+  .mini-island { position: absolute; left: 50%; top: 0; width: 200px; height: 120px; margin-left: -100px; background: #0b0b0a; border: 1px solid #2b2824; border-top: 0; border-radius: 0 0 14px 14px; transform-origin: 50% 0; transform: scale(.42, .2); }
+  .legend { margin-top: 18px; list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14px; color: var(--muted); }
+  .legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 10px; }
+  .display { stroke: var(--paper); stroke-width: 1; stroke-dasharray: 4 5; opacity: .55; }
+  .k-browser { background: var(--muted); } .k-plith { background: var(--lime); }
+  .k-display { background: repeating-linear-gradient(90deg, var(--paper) 0 4px, transparent 4px 8px); opacity: .7; }
+  .note { margin-top: 12px; font-size: 14px; color: var(--faint); max-width: 80ch; }
+
+  @media (max-width: 900px) {
+    .head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; }
+    .stage { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

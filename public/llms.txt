@@ -1,28 +1,31 @@
 # Plith
 
-> A modern Windows audio OSD (on-screen display) that replaces the aging Windows volume flyout. Voicemeeter-first design with integrated media controls, mixer-agnostic endpoint pinning, and Game mode over exclusive fullscreen.
+> A dynamic island for Windows 11 that replaces the native volume and brightness flyouts. It knows Voicemeeter, the real output device and what is playing, and it keeps working while a game runs in exclusive fullscreen.
 
-Plith is a free, open-source Windows 10/11 application written in WPF + .NET 10. It surfaces audio volume changes, Voicemeeter bus levels, and now-playing media (Spotify, YouTube in browsers, etc.) via a rounded card overlay that works over fullscreen games. MIT licensed. Repository: https://github.com/berkeerdo/Plith
+Plith is free and open source (MIT). Version 0.4.0 is a rewrite from scratch in Rust: Win32, Direct3D 11, Direct2D and DirectComposition, with one render thread that owns every graphics object. Open and close run at the display's refresh rate (measured at 240 fps on a 240 Hz monitor). Windows 11 only. Repository: https://github.com/berkeerdo/Plith
 
 ## Core
 
-- [Homepage](https://plith.app): Product landing page with download, features, FAQ.
-- [GitHub Repository](https://github.com/berkeerdo/Plith): Source code, releases, issues.
-- [Latest Release](https://github.com/berkeerdo/Plith/releases/latest): Installer download and release notes.
-- [License (MIT)](https://github.com/berkeerdo/Plith/blob/main/LICENSE): Free to use, modify, redistribute.
+- [Homepage](https://plith.app): Product page with download, the island's pages, theme worlds and FAQ.
+- [GitHub repository](https://github.com/berkeerdo/Plith): Source code, releases, issues.
+- [Latest release](https://github.com/berkeerdo/Plith/releases/latest): Setup download and release notes.
+- [License (MIT)](https://github.com/berkeerdo/Plith/blob/main/LICENSE)
 
-## Features
+## What it does
 
-- Voicemeeter-first: reads any Voicemeeter bus (0-31) via `VoicemeeterRemote64.dll` P/Invoke.
-- Windows Core Audio fallback via NAudio when Voicemeeter is not running.
-- Mixer-agnostic endpoint pinning for SteelSeries Sonar, Rode Unify, Elgato Wave Link, VB-Cable, etc.
-- SMTC media integration (album art, title, artist, transport controls) for Spotify, YouTube (any Chromium browser), Twitch web, Windows media apps.
-- Game mode: UIAccess-signed BandWindow draws above exclusive fullscreen games.
-- Configurable summon hotkey, auto-start on Windows login, live theme following.
-- Passive overlay: no game memory access, no input injection, documented Windows APIs only.
+- The island sits at the top edge of the screen and opens on click. Pages: Audio, Media, Shelf, System.
+- Audio: every Voicemeeter strip and bus with meters and mute, routed by clicking a source then an output. Without Voicemeeter it lists the Windows outputs.
+- Media: what is playing in Spotify, a browser or any app Windows media controls know, and the output it reaches.
+- Shelf: opens when a file is dragged over the island and holds it until it is dragged out.
+- System: monitor brightness (also external monitors, with brightness hotkeys) and the microphone.
+- Endpoint pinning keeps the island on one Windows output instead of the default.
+- Over exclusive fullscreen games, a small signed helper (plith-osd.exe) draws the volume and brightness readout; Plith itself runs without elevation.
+- Theme worlds: Halka (lime fabric), Firn (packed snow), Kablo (armoured cable), Şerit (telegraph tape) and Gece (plain black). Each is a material with its own surface, edge and opening motion.
+- Eight languages: Turkish, English, German, French, Spanish, Italian, Portuguese, Polish.
+- Its own setup with one UAC prompt, named on screen before it comes. Upgrades over the WPF 0.3.x app and keeps the theme, weather switch and city.
+- The setup and helper are signed with a self-signed, code-signing-only certificate that setup trusts on the machine; a real code-signing certificate replaces it in a later release.
 
 ## Author
 
-- Berke Erdoğan, founder of Praxvon (AI-native product studio).
+- Berke Erdoğan, Praxvon: https://praxvon.com
 - GitHub: https://github.com/berkeerdo
-- Praxvon: https://praxvon.com

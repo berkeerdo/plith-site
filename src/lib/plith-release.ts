@@ -9,15 +9,18 @@
  */
 
 const FALLBACK_RELEASE: PlithRelease = {
-  version: "0.1.4",
-  downloadUrl: "https://github.com/berkeerdo/Plith/releases/latest",
-  releasePageUrl: "https://github.com/berkeerdo/Plith/releases/latest",
+  version: "0.4.0",
+  downloadUrl: "https://github.com/berkeerdo/Plith/releases/download/v0.4.0/Plith-Setup-0.4.0.exe",
+  releasePageUrl: "https://github.com/berkeerdo/Plith/releases/tag/v0.4.0",
+  sizeBytes: 27_787_000,
 };
 
 export interface PlithRelease {
   version: string;
   downloadUrl: string;
   releasePageUrl: string;
+  /** Size of the setup .exe in bytes, read from the release asset. */
+  sizeBytes: number;
 }
 
 // Astro imports this module once per build, so the module-level cache turns every
@@ -32,7 +35,7 @@ export async function loadPlithRelease(): Promise<PlithRelease> {
     const timeout = setTimeout(() => controller.abort(), 10_000);
 
     // Unauthenticated GitHub API is rate-limited to 60 req/hr per IP, which
-    // shared CI runners burn through in minutes — the fetch then 403s and every
+    // shared CI runners burn through in minutes; the fetch then 403s and every
     // subsequent build silently ships the fallback version. When the workflow
     // exposes GITHUB_TOKEN via `env`, we authenticate and get the 5000 req/hr
     // ceiling instead. Local dev builds without the token still work; they just
@@ -64,7 +67,7 @@ export async function loadPlithRelease(): Promise<PlithRelease> {
     const data = (await res.json()) as {
       tag_name?: string;
       html_url?: string;
-      assets?: { name?: string; browser_download_url?: string }[];
+      assets?: { name?: string; browser_download_url?: string; size?: number }[];
     };
 
     const tag = (data.tag_name ?? "").replace(/^v/i, "").trim();
@@ -76,6 +79,7 @@ export async function loadPlithRelease(): Promise<PlithRelease> {
       version: tag || FALLBACK_RELEASE.version,
       downloadUrl: asset?.browser_download_url ?? FALLBACK_RELEASE.downloadUrl,
       releasePageUrl: data.html_url ?? FALLBACK_RELEASE.releasePageUrl,
+      sizeBytes: asset?.size ?? FALLBACK_RELEASE.sizeBytes,
     };
     console.log(
       `[plith-release] using v${cached.version} from GitHub Releases`,

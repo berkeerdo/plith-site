@@ -1,0 +1,63 @@
+---
+/**
+ * The world system's CSS: one rule per world sets the sheet variables from `worlds.ts`, and
+ * the print layers each world leaves under the island. Sizes are in container units so the
+ * same print fits the hero and the small panels in the Worlds section.
+ */
+import { WORLDS, worldVars } from "../lib/worlds.ts";
+const vars = WORLDS.map((w) => `[data-world="${w.id}"]{${worldVars(w)}}`).join("\n");
+---
+
+<Fragment set:html={`<style>${vars}</style>`} />
+
+<style is:global>
+  .sheet {
+    position: absolute; inset: 0; overflow: hidden; container-type: size;
+    background: var(--w-image) 0 0 / 620px auto, var(--w-floor);
+    --cap-w: clamp(150px, 21vw, 300px);
+  }
+  .sheet .print { position: absolute; inset: 0; display: none; pointer-events: none; }
+  .sheet[data-world="halka"] .p-halka,
+  .sheet[data-world="firn"] .p-firn,
+  .sheet[data-world="kablo"] .p-kablo,
+  .sheet[data-world="serit"] .p-serit,
+  .sheet[data-world="gece"] .p-gece { display: block; }
+
+  /* Halka: rings pressed into the fabric, centred on the island, crease then ridge. */
+  .p-halka .crease { position: absolute; inset: 0; mix-blend-mode: multiply; background:
+    radial-gradient(circle at 50% -4cqh, transparent 23cqh, rgb(40 60 0 / .42) 25cqh, rgb(40 60 0 / .1) 28cqh, transparent 30cqh),
+    radial-gradient(circle at 50% -4cqh, transparent 41cqh, rgb(40 60 0 / .38) 43cqh, rgb(40 60 0 / .08) 46.5cqh, transparent 49cqh),
+    radial-gradient(circle at 50% -4cqh, transparent 62cqh, rgb(40 60 0 / .32) 64.5cqh, rgb(40 60 0 / .06) 68cqh, transparent 71cqh),
+    radial-gradient(circle at 50% -4cqh, transparent 88cqh, rgb(40 60 0 / .2) 90cqh, transparent 95cqh),
+    radial-gradient(ellipse 60% 70% at 50% 0, transparent 40%, rgb(60 80 0 / .16)); }
+  .p-halka .ridge { position: absolute; inset: 0; mix-blend-mode: screen; background:
+    radial-gradient(circle at 50% -4cqh, transparent 20.7cqh, rgb(255 255 220 / .34) 22.2cqh, transparent 23.8cqh),
+    radial-gradient(circle at 50% -4cqh, transparent 38.9cqh, rgb(255 255 220 / .3) 40.4cqh, transparent 42.2cqh),
+    radial-gradient(circle at 50% -4cqh, transparent 60cqh, rgb(255 255 220 / .22) 61.7cqh, transparent 63.6cqh); }
+
+  /* Firn: snow strata settling under the island, the deepest layer most compact. */
+  .p-firn i { position: absolute; left: 0; right: 0; height: 7cqh; background-repeat: repeat-x; background-size: auto 100%; opacity: .75; }
+  .p-firn i:nth-child(1) { top: 16cqh; background-image: url(/worlds/firn/band-1.webp); }
+  .p-firn i:nth-child(2) { top: 26cqh; background-image: url(/worlds/firn/band-2.webp); opacity: .62; }
+  .p-firn i:nth-child(3) { top: 34cqh; background-image: url(/worlds/firn/band-3.webp); opacity: .5; }
+  .p-firn b { position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / .35), transparent 45%); }
+
+  /* Kablo: one armoured cable pulled taut across the top; the island hangs from it. */
+  .p-kablo i { position: absolute; left: -2%; right: -2%; top: calc(var(--cap-w) * .17); height: clamp(14px, 2.2cqh, 26px);
+    background: url(/worlds/kablo/wire-taut.webp) 0 0 / auto 100% repeat-x; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .55)); }
+  .p-kablo b { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 0, rgb(224 135 74 / .16), transparent 70%); }
+
+  /* Şerit: telegraph tape running under the island, feed holes and data holes punched. */
+  .p-serit i { position: absolute; left: 0; right: 0; top: calc(var(--cap-w) * .2); height: clamp(40px, 7cqh, 64px);
+    background:
+      radial-gradient(circle, rgb(30 22 16 / .55) 1.6px, transparent 2.4px) 0 50% / 14px 14px repeat-x,
+      radial-gradient(circle, rgb(30 22 16 / .7) 3.4px, transparent 4.2px) 4px 18% / 28px 12px repeat-x,
+      radial-gradient(circle, rgb(30 22 16 / .7) 3.4px, transparent 4.2px) 18px 82% / 42px 12px repeat-x,
+      #efd9b2;
+    box-shadow: 0 1px 0 rgb(30 22 16 / .18), 0 -1px 0 rgb(30 22 16 / .12), 0 10px 18px rgb(90 60 20 / .12); }
+
+  /* Gece: no material. One faint ring says where the island stands. */
+  .p-gece i { position: absolute; inset: 0; background:
+    radial-gradient(circle at 50% -4cqh, transparent 32cqh, rgb(236 233 226 / .05) 32.4cqh, transparent 33cqh),
+    radial-gradient(ellipse 50% 45% at 50% 0, #1a1a17, transparent 70%); }
+</style>

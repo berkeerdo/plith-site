@@ -1,66 +1,37 @@
 ---
+import WorldPrint from "./WorldPrint.astro";
+import { site, formatSize } from "../content/site.ts";
+import { DEFAULT_WORLD } from "../lib/worlds.ts";
 import { loadPlithRelease } from "../lib/plith-release.ts";
 const release = await loadPlithRelease();
-const { version, releasePageUrl: releaseUrl, downloadUrl: installerUrl } = release;
+const s = site.download;
 ---
 
-<section id="download" class="border-t border-neutral-900 py-24 sm:py-32">
-  <div class="container-narrow">
-    <div class="mx-auto max-w-3xl text-center">
-      <h2 class="font-display text-3xl font-bold sm:text-4xl">Download Plith</h2>
-      <p class="mt-4 text-neutral-400">
-        Free forever. Open source under the MIT license.
-      </p>
-
-      <div class="mt-10 flex flex-col items-center gap-4">
-        <a
-          href={installerUrl}
-          class="btn-primary text-base"
-          style="padding: 1rem 2rem"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          Plith Setup {version} for Windows
-        </a>
-        <a
-          href={releaseUrl}
-          class="text-sm text-neutral-400 underline decoration-neutral-700 underline-offset-4 hover:text-white"
-          rel="noopener"
-        >
-          View release notes on GitHub →
-        </a>
-      </div>
-
-      <div class="mt-14 grid gap-4 text-left sm:grid-cols-3">
-        <div class="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-          <p class="text-xs uppercase tracking-wider text-neutral-500">System</p>
-          <p class="mt-1 font-display font-semibold">Windows 11 x64</p>
-          <p class="mt-2 text-xs text-neutral-500">Windows 10 build 22000+ also supported</p>
-        </div>
-        <div class="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-          <p class="text-xs uppercase tracking-wider text-neutral-500">Size</p>
-          <p class="mt-1 font-display font-semibold">~26 MB</p>
-          <p class="mt-2 text-xs text-neutral-500">Framework-dependent (needs .NET 10)</p>
-        </div>
-        <div class="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-          <p class="text-xs uppercase tracking-wider text-neutral-500">Signing</p>
-          <p class="mt-1 font-display font-semibold">Self-signed cert</p>
-          <p class="mt-2 text-xs text-neutral-500">Click "More info → Run anyway" on SmartScreen</p>
-        </div>
-      </div>
-
-      <div class="mt-10 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 text-left">
-        <p class="font-display font-semibold">Prefer to build from source?</p>
-        <p class="mt-2 text-sm text-neutral-400">
-          Requires .NET 10 SDK. Full instructions in the README.
-        </p>
-        <pre class="mt-4 overflow-x-auto rounded-lg bg-neutral-950 p-4 text-xs text-neutral-300"><code>git clone https://github.com/berkeerdo/Plith.git
-cd Plith
-dotnet build src/Plith/Plith.csproj -c Release</code></pre>
-      </div>
+<section class="download" id="download" data-world={DEFAULT_WORLD} data-world-band>
+  <div class="sheet" data-world={DEFAULT_WORLD} data-world-band><WorldPrint /></div>
+  <span class="cap" aria-hidden="true"></span>
+  <div class="wrap inner">
+    <h2>{s.title}</h2>
+    <p class="lead-dl">{s.lead}</p>
+    <div class="ctas">
+      <a class="btn dl" href={release.downloadUrl}>{s.button}<small>{release.version} · {formatSize(release.sizeBytes)}</small></a>
+      <a class="btn src" href={release.releasePageUrl} rel="noopener">{s.notes}</a>
     </div>
+    <p class="ss">{s.smartscreen}</p>
   </div>
 </section>
+
+<style>
+  .download { position: relative; overflow: hidden; color: var(--w-ink); padding-block: clamp(150px, 16vw, 220px) clamp(80px, 9vw, 120px); }
+  .download[data-world="gece"] { border-top: 1px solid var(--line); }
+  .cap { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 2; width: clamp(150px, 21vw, 300px); height: calc(clamp(150px, 21vw, 300px) * .373); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: radial-gradient(ellipse 70% 42% at 50% 20%, #3a3a36, #0b0b0a 62%); box-shadow: 0 0 0 1px rgb(236 233 226 / .1), 0 14px 30px rgb(0 0 0 / .4); }
+  .inner { position: relative; z-index: 2; }
+  h2 { margin-top: 0; font-weight: 600; font-size: clamp(44px, 6vw, 84px); line-height: .98; letter-spacing: -.03em; }
+  .lead-dl { margin-top: 20px; font-size: 19px; color: var(--w-muted); }
+  .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .dl { background: var(--w-ink); color: var(--w-on-ink); }
+  .src { border: 1.5px solid var(--w-ink); color: var(--w-ink); }
+  .ss { margin-top: 22px; max-width: 62ch; font-size: 15px; color: var(--w-muted); }
+  .download :focus-visible { outline-color: var(--w-ink); }
+  @media (max-width: 600px) { .ctas { flex-direction: column; } .ctas .btn { white-space: normal; flex-wrap: wrap; padding-block: 12px; } }
+</style>

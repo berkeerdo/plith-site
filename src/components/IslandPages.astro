@@ -1,0 +1,93 @@
+---
+import { site } from "../content/site.ts";
+const s = site.island;
+---
+
+<section class="section island" id="island">
+  <div class="wrap">
+    <h2 class="h2">{s.title}</h2>
+    <p class="lead">{s.lead}</p>
+
+    <div class="viewer">
+      <div class="tabs" role="tablist" aria-label="Island pages">
+        {s.pages.map((p, i) => (
+          <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`}
+            aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-tab={p.id}>
+            <span class="tab-name">{p.tab}</span>
+            <span class="tab-text">{p.text}</span>
+          </button>
+        ))}
+      </div>
+      <div class="desk">
+        {s.pages.map((p, i) => (
+          <figure role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
+            <img src={p.image} width={p.width} height={p.height} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+          </figure>
+        ))}
+      </div>
+      <p class="swipe">Swipe the picture to see the whole page.</p>
+    </div>
+
+    <div class="rest">
+      <div class="rest-text"><p class="tab-name">At rest</p><p>{s.rest.text}</p></div>
+      <figure class="desk"><img src={s.rest.image} width={s.rest.width} height={s.rest.height} alt={s.rest.alt} loading="lazy" decoding="async" /></figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("#island [role=tab]"));
+  const select = (i: number) => {
+    tabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+      if (panel) panel.hidden = !on;
+    });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(i));
+    t.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = (i + d + tabs.length) % tabs.length;
+      tabs[n].focus();
+      select(n);
+    });
+  });
+</script>
+
+<style>
+  .lead { margin-top: 18px; }
+  .viewer { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .tabs { display: grid; border-top: 1px solid var(--line); }
+  [role=tab] { text-align: left; padding: 18px 0 18px 22px; border-bottom: 1px solid var(--line); position: relative; display: grid; gap: 6px; }
+  [role=tab]::before { content: ""; position: absolute; left: 0; top: 25px; width: 10px; height: 10px; border: 1.5px solid var(--faint); }
+  [role=tab][aria-selected=true]::before { background: var(--paper); border-color: var(--paper); }
+  .tab-name { font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  [aria-selected=true] .tab-name { color: var(--paper); }
+  .tab-text { display: none; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  [aria-selected=true] .tab-text { display: block; }
+  [role=tab]:hover .tab-name { color: var(--paper); }
+
+  /* The desk: Plith's renders already carry the Windows desktop around the island. */
+  .desk { background: var(--desk); border-radius: 6px; overflow: hidden; margin: 0; }
+  .desk img { width: 100%; }
+  .swipe { display: none; margin-top: -12px; font-size: 14px; color: var(--faint); }
+  .rest { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .rest-text { border-top: 1px solid var(--line); padding: 18px 0 0 22px; position: relative; }
+  .rest-text::before { content: ""; position: absolute; left: 0; top: 25px; width: 10px; height: 10px; background: var(--lime); }
+  .rest-text p:last-child { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .rest-text .tab-name { color: var(--paper); }
+
+  @media (max-width: 860px) {
+    .viewer, .rest { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .desk { overflow-x: auto; scrollbar-width: thin; }
+    .desk img { width: 760px; max-width: none; }
+    .swipe { display: block; }
+  }
+</style>

@@ -1,48 +1,44 @@
-# plith.app — landing site
+# plith.app
 
-Marketing site for [Plith](https://github.com/berkeerdo/Plith), a modern
-Windows audio OSD. Lives at **https://plith.app**.
+Marketing site for [Plith](https://github.com/berkeerdo/Plith), a dynamic island for Windows 11.
+Lives at **https://plith.app**.
 
 ## Stack
 
-- **Astro 7** — static site generation.
-- **Tailwind CSS 4** (via `@tailwindcss/vite`) — styling.
-- **@astrojs/sitemap** — auto-generates `sitemap-index.xml`.
-- Vanilla TypeScript for the interactive OSD demo + Settings simulator.
+- **Astro 7**, static output, no runtime.
+- Plain CSS (component `<style>` blocks plus `src/styles/global.css`), no UI framework.
+- Two small TypeScript scripts: the world switch and the frame meter.
+- `@astrojs/sitemap` writes `sitemap-index.xml`.
 
-## Content
+## How the page works
 
-- **Hero** — pitch, download CTA, "Windows Desktop · Live demo" mock with
-  a fully interactive recreation of Plith's OSD (arrow keys change volume,
-  space toggles play/pause, ←/→ skips tracks).
-- **Features** — six-card grid: Voicemeeter-first, Windows Core Audio
-  fallback, endpoint pinning, SMTC media, Game mode, summon hotkey.
-- **Settings simulator** — faithful browser reproduction of Plith's real
-  Settings window, mirrored from `SettingsWindow.xaml`. Every knob updates
-  a live OSD preview on the right in real time.
-- **Download** — links to the latest GitHub release.
-- **FAQ** — SmartScreen, Voicemeeter, Game mode, endpoint pinning,
-  MSIX/Store status.
-
-Both OSD and Settings mirror the real Plith palette and dimensions
-(`#4AD695` accent, `Palette.Dark.xaml` / `OsdPalette.Dark.xaml`).
+- **Theme worlds** (`src/lib/worlds.ts`): the five worlds with colours copied from each pack's
+  `theme.ini` in the app repo. `WorldStyles.astro` turns them into CSS variables and draws each
+  world's print; `src/scripts/world-switch.ts` drops a new world from the top edge on one spring
+  and remembers the pick in `localStorage`.
+- **Copy** lives in `src/content/site.ts`, every visible string in one typed module.
+- **Release facts** come from the GitHub API at build time (`src/lib/plith-release.ts`): version,
+  setup URL and size. The fallback constant is bumped by hand with each release.
+- **Images are the product's own**: theme rasters from `crates/plith-core/themes`, English page
+  renders from `docs/design/r7/lang-en`, the icon master and the app's fonts (Public Sans,
+  Martian Mono, OFL licences in `public/fonts`).
 
 ## Local development
 
 ```powershell
 npm install
-npm run dev          # http://127.0.0.1:4321
-npm run build        # → dist/
-npm run preview      # serve dist/ locally
+npx astro dev --background   # http://localhost:4321
+npm run build                # writes dist/
+node scripts/structure-check.mjs
 ```
 
 ## Deployment
 
-`npm run build` emits a purely static `dist/` — no runtime, no server
-component. Deployed behind Cloudflare (proxy + Full-strict SSL) with a
-long-cache header on the hashed `_astro/` bundle.
+A push to `main` runs `.github/workflows/deploy.yml`: build, rsync `dist/` to the origin behind
+Cloudflare, then a smoke test over SSH that expects `vX.Y.Z · Free` in the HTML (the footer line
+in `Footer.astro`). The workflow also rebuilds every six hours to pick up new releases.
 
 ## License
 
-Site source: MIT. Plith itself is also MIT — see the
+Site source: MIT. Plith itself is MIT too, see the
 [main repo](https://github.com/berkeerdo/Plith/blob/main/LICENSE).

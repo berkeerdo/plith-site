@@ -1,25 +1,33 @@
 ---
-const year = new Date().getFullYear();
+import { site } from "../content/site.ts";
+import { loadPlithRelease } from "../lib/plith-release.ts";
+const release = await loadPlithRelease();
 ---
 
-<footer class="border-t border-neutral-900 py-12">
-  <div class="container-narrow flex flex-col items-center justify-between gap-6 sm:flex-row">
-    <div class="flex items-center gap-3">
-      <img src="/logo.png" alt="Plith" class="h-8 w-8" width="256" height="256" />
+<footer>
+  <div class="wrap row">
+    <div class="id">
+      <img src="/icon-96.webp" width="32" height="32" alt="" />
       <div>
-        <p class="font-display font-semibold">Plith</p>
-        <p class="text-xs text-neutral-500">
-          A <a href="https://praxvon.com" class="underline decoration-neutral-700 underline-offset-2 hover:text-white" rel="noopener">Praxvon</a> product · MIT licensed
-        </p>
+        <!-- deploy.yml's smoke test reads this line: keep "vX.Y.Z · Free". -->
+        <p class="ver">v{release.version} · Free · MIT · Windows 11</p>
+        <p class="made">{site.footer.made}</p>
       </div>
     </div>
-
-    <nav class="flex items-center gap-6 text-sm text-neutral-400">
-      <a href="https://github.com/berkeerdo/Plith" class="hover:text-white" rel="noopener">GitHub</a>
-      <a href="https://github.com/berkeerdo/Plith/releases" class="hover:text-white" rel="noopener">Releases</a>
-      <a href="https://github.com/berkeerdo/Plith/blob/main/LICENSE" class="hover:text-white" rel="noopener">License</a>
+    <nav aria-label="Project links">
+      {site.footer.links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}
     </nav>
-
-    <p class="text-xs text-neutral-600">© {year} Berke Erdoğan</p>
   </div>
 </footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); padding-block: 40px 48px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .id { display: flex; align-items: center; gap: 14px; }
+  .id img { border-radius: 8px; }
+  .ver { font: 400 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); }
+  .made { margin-top: 4px; font-size: 14px; color: var(--faint); }
+  nav { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 15px; color: var(--muted); }
+  nav a { text-decoration: none; padding-block: 10px; }
+  nav a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
+</style>

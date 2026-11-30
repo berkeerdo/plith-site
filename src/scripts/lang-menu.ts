@@ -18,7 +18,7 @@ export function mountLangMenu(): void {
     if (open && focusFirst) (links.find((a) => a.getAttribute("aria-current")) ?? links[0])?.focus();
   };
 
-  toggle.addEventListener("click", () => setOpen(list.hidden, false));
+  toggle.addEventListener("click", () => setOpen(list.hidden === true, false));
   toggle.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true, true); }
   });

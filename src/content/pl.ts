@@ -33,6 +33,7 @@ export const pl: SiteCopy = {
     lead: "W spoczynku to mała czarna pigułka przy górnej krawędzi. Klik ją otwiera; po najechaniu nic się nie pojawia.",
     tablist: "Strony wyspy",
     swipe: "Przesuń obraz, by zobaczyć całą stronę.",
+    shelfHint: "Przeciągnij plik z komputera na półkę. Zostaje na tej stronie, nic nie jest wysyłane.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Strona audio w Plith: cztery kanały Voicemeeter skierowane na szyny słuchawek, głośników i Discorda",
@@ -61,6 +62,8 @@ export const pl: SiteCopy = {
     lead:
       "Świat to materiał, nie zmiana koloru: własna powierzchnia, krawędź i ruch otwierania, z tuszem dobranym tak, by każde słowo pozostało czytelne.",
     note: "Wypróbuj każdy w wyborze u góry tej strony.",
+    wear: "Użyj",
+    worn: "Aktywny",
   },
   games: {
     title: "Wciąż na miejscu, gdy gra zajmie cały ekran.",
@@ -73,6 +76,10 @@ export const pl: SiteCopy = {
     ],
     figure: "Wskaźnik głośności Plith narysowany nad grą pełnoekranową",
     caption: "Wyłączny pełny ekran · rysuje plith-osd.exe",
+    hint: "Naciśnij strzałki, przewiń nad grą albo użyj przycisków.",
+    up: "Głośniej",
+    down: "Ciszej",
+    flyout: "Ukryj wskaźnik Windows",
   },
   measured: {
     title: "Za każdym twierdzeniem stoi odczyt.",
@@ -104,6 +111,9 @@ export const pl: SiteCopy = {
       { title: "Uczciwy certyfikat", text: "Instalator i program OSD są podpisane certyfikatem z własnym podpisem, ograniczonym do podpisywania kodu. Instalator ufa mu na tym komputerze, by Windows pozwolił programowi rysować nad grami pełnoekranowymi. W jednym z kolejnych wydań zastąpi go prawdziwy certyfikat do podpisywania kodu." },
     ],
     languagesTitle: "Osiem języków",
+    sample: "Instalator Plith jako przykład na żywo",
+    again: "Jeszcze raz",
+    langHint: "Wybierz język, a wyspa odpowie w nim.",
   },
   download: {
     title: "Plith dla Windows 11.",

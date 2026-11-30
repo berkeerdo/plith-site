@@ -46,7 +46,30 @@ h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 .lead { color: var(--muted); font-size: clamp(17px, 1.4vw, 19px); max-width: 60ch; }
 .section { padding-block: clamp(80px, 10vw, 140px); }
-.section + .section { border-top: 1px solid var(--line); }
+.section { position: relative; }
+.section + .section::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line); }
+
+/* Light "from the top" on scroll: each seam draws outward from the centre, where the island
+   is, and each heading unrolls downward from its own top edge. Driven by scroll position
+   (view timeline), so it moves only as far as the reader scrolls; browsers without view
+   timelines and readers who ask for less motion get the finished page as it is. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section + .section::before {
+      transform-origin: 50% 0;
+      animation: seam-draw both cubic-bezier(0.2, 0, 0, 1);
+      animation-timeline: view(); animation-range: entry 0% entry 55%;
+    }
+    /* Each section pours out of the island's spot: its content is uncovered by an ellipse that
+       opens from the top centre as the section rises into view. */
+    .section > .wrap {
+      animation: pour both cubic-bezier(0.2, 0, 0, 1);
+      animation-timeline: view(); animation-range: entry 0 entry 70vh;
+    }
+  }
+}
+@keyframes seam-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pour { from { clip-path: ellipse(6% 0% at 50% 0%); } to { clip-path: ellipse(150% 160% at 50% 0%); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .btn {

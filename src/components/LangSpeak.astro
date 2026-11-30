@@ -1,0 +1,50 @@
+---
+/**
+ * The eight language names as buttons: picking one makes a small island speak that language
+ * with the app's own strings, without leaving the page.
+ */
+import { APP_STRINGS } from "../content/app-strings.gen.ts";
+import { copyFor } from "../content/index.ts";
+import { LANGS, langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).setup;
+const say = (code: keyof typeof APP_STRINGS) => `${APP_STRINGS[code].TabShelf} · ${APP_STRINGS[code].ShelfDrop}`;
+const lines = Object.fromEntries(LANGS.map((l) => [l.code, { text: say(l.code), tag: l.tag }]));
+---
+
+<div class="speak" data-lang-speak>
+  <div class="head">
+    <h3>{s.languagesTitle}</h3>
+    <p>{s.langHint}</p>
+  </div>
+  <div class="names" role="radiogroup" aria-label={s.languagesTitle}>
+    {LANGS.map((l) => (
+      <button type="button" role="radio" lang={l.tag} data-say={l.code}
+        aria-checked={l.code === lang ? "true" : "false"} tabindex={l.code === lang ? 0 : -1}>{l.name}</button>
+    ))}
+  </div>
+  <p class="pill" aria-live="polite" lang={lines[lang].tag} data-say-pill><i aria-hidden="true"></i><span>{lines[lang].text}</span></p>
+  <script type="application/json" data-say-lines set:html={JSON.stringify(lines)} />
+</div>
+
+<script>
+  import { mountLangSpeak } from "../scripts/lang-speak.ts";
+  mountLangSpeak();
+</script>
+
+<style>
+  .speak { margin-top: 88px; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px 40px; align-items: start; }
+  .head h3 { font-weight: 600; font-size: 20px; }
+  .head p { margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .names { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+  .names button { font-weight: 600; font-size: clamp(24px, 2.8vw, 38px); letter-spacing: -.02em; color: var(--muted); padding: 2px 0; border-bottom: 2px solid transparent; transition: color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+  .names button:hover { color: var(--paper); }
+  .names button[aria-checked="true"] { color: var(--paper); border-color: var(--lime); }
+  .pill {
+    grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 12px;
+    min-height: 44px; padding: 0 20px; background: #0b0b0a; border: 1px solid #2b2824; border-top: 0; border-radius: 0 0 16px 16px;
+    color: #ece9e2; font-size: 15px; box-shadow: 0 10px 26px rgb(0 0 0 / .35);
+  }
+  .pill i { width: 10px; height: 10px; background: var(--lime); flex: none; }
+  @media (max-width: 700px) { .speak { grid-template-columns: minmax(0, 1fr); } .pill { grid-column: 1; } }
+</style>

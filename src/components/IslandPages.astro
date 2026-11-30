@@ -1,10 +1,15 @@
 ---
 import { copyFor } from "../content/index.ts";
+import { appText } from "../content/app-strings.gen.ts";
 import { ISLAND_MEDIA, islandSrc, type IslandMediaId } from "../content/media.ts";
 import { langOf } from "../lib/langs.ts";
 const lang = langOf(Astro.currentLocale);
 const s = copyFor(lang).island;
 const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
+/** Where AUDIO, MEDIA, SHELF and SYSTEM sit on every render (1360 px wide, same in all languages). */
+const HOT = [
+  { id: "audio", x: 70 }, { id: "media", x: 292 }, { id: "shelf", x: 516 }, { id: "system", x: 740 },
+] as const;
 ---
 
 <section class="section island" id="island">
@@ -18,14 +23,22 @@ const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
           <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`}
             aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-tab={p.id}>
             <span class="tab-name">{p.tab}</span>
-            <span class="tab-text">{p.text}</span>
+            <span class="tab-text">{p.text}{p.id === "shelf" && <em>{s.shelfHint}</em>}</span>
           </button>
         ))}
       </div>
-      <div class="desk" data-lenis-prevent-touch>
+      <div class="desk" data-island-desk data-lenis-prevent-touch>
         {s.pages.map((p, i) => (
-          <figure role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
+          <figure role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}
+            style={`--h:${media(p.id).height}`} data-shelf={p.id === "shelf" ? "" : undefined}>
             <img src={islandSrc(lang, p.id as IslandMediaId)} width={media(p.id).width} height={media(p.id).height} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+            {HOT.map((h) => <button type="button" class="hot" tabindex="-1" aria-hidden="true" data-hot={h.id} style={`--x:${h.x}`}></button>)}
+            {p.id === "shelf" && (
+              <div class="drop" aria-live="polite">
+                <div class="chips" data-shelf-chips></div>
+                <p class="hint">{appText(lang, "ShelfHint")}</p>
+              </div>
+            )}
           </figure>
         ))}
       </div>
@@ -40,27 +53,8 @@ const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
 </section>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("#island [role=tab]"));
-  const select = (i: number) => {
-    tabs.forEach((t, j) => {
-      const on = i === j;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
-      if (panel) panel.hidden = !on;
-    });
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(i));
-    t.addEventListener("keydown", (e) => {
-      const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-      if (!d) return;
-      e.preventDefault();
-      const n = (i + d + tabs.length) % tabs.length;
-      tabs[n].focus();
-      select(n);
-    });
-  });
+  import { mountIslandViewer } from "../scripts/island-viewer.ts";
+  mountIslandViewer();
 </script>
 
 <style>
@@ -73,12 +67,39 @@ const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
   .tab-name { font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   [aria-selected=true] .tab-name { color: var(--paper); }
   .tab-text { display: none; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .tab-text em { display: block; margin-top: 8px; font-style: normal; color: var(--paper); }
   [aria-selected=true] .tab-text { display: block; }
   [role=tab]:hover .tab-name { color: var(--paper); }
 
   /* The desk: Plith's renders already carry the Windows desktop around the island. */
-  .desk { background: var(--desk); border-radius: 6px; overflow: hidden; margin: 0; }
+  .desk { background: var(--desk); border-radius: 6px; overflow: hidden; margin: 0; transition: box-shadow var(--t-standard) var(--ease); }
+  .desk.dragging { box-shadow: 0 0 0 2px var(--lime); }
+  .desk figure { position: relative; margin: 0; }
   .desk img { width: 100%; }
+
+  /* The tab row printed on each render becomes clickable. */
+  .hot {
+    position: absolute; top: calc(18 / var(--h) * 100%); height: calc(70 / var(--h) * 100%);
+    left: calc(var(--x) / 1360 * 100%); width: calc(180 / 1360 * 100%); border-radius: 4px; cursor: pointer;
+  }
+  .hot:hover { background: rgb(236 233 226 / .06); box-shadow: inset 0 -2px 0 var(--lime); }
+
+  /* The shelf's dashed box on the render (x 120 to 1240, y 120 to 260 of 404). */
+  .drop {
+    position: absolute; left: calc(124 / 1360 * 100%); right: calc(124 / 1360 * 100%); top: calc(124 / 404 * 100%); height: calc(132 / 404 * 100%);
+    display: grid; place-content: center; justify-items: center; gap: 10px; pointer-events: none; border-radius: 2px;
+  }
+  [data-shelf].filled .drop { background: #121211; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 92%; }
+  .drop .hint { display: none; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--faint); }
+  [data-shelf].filled .hint { display: block; }
+  .drop :global(.chip) {
+    max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--night-2);
+    font: 400 13px var(--mono); color: var(--paper);
+  }
+  .drop :global(.chip:first-child) { border-color: var(--lime); }
+
   .swipe { display: none; margin-top: -12px; font-size: 14px; color: var(--faint); }
   .rest { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
   .rest-text { border-top: 1px solid var(--line); padding: 18px 0 0 22px; position: relative; }
@@ -91,6 +112,7 @@ const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
   }
   @media (max-width: 600px) {
     .desk { overflow-x: auto; scrollbar-width: thin; }
+    .desk figure { width: 760px; }
     .desk img { width: 760px; max-width: none; }
     .swipe { display: block; }
   }

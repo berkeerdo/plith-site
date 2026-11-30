@@ -1,0 +1,86 @@
+---
+/**
+ * A live sample of Plith's own setup in the Halka look: the icon's three rings are the three
+ * steps and press in as each finishes; the UAC prompt is named on screen before step two, as in
+ * the app. Every word comes from the app's setup strings in the page's language.
+ * Geometry is the Halka pack's: a 640 x 420 DIP window, source centre at (320, 33).
+ */
+import { appText } from "../content/app-strings.gen.ts";
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+import { loadPlithRelease } from "../lib/plith-release.ts";
+const release = await loadPlithRelease();
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).setup;
+const t = (k: Parameters<typeof appText>[1]) => appText(lang, k);
+const steps = [t("SetupStep1"), t("SetupStep2"), t("SetupStep3")];
+---
+
+<figure class="win" aria-label={s.sample} data-mini-setup
+  data-lead-start={t("SetupLeadStart")} data-lead-running={t("SetupLeadRunning")} data-sub-uac={t("SetupSubUac")}
+  data-done-title={t("SetupDoneTitle")} data-done-sub={t("SetupDoneSub")} data-install={t("SetupInstall")} data-again={s.again}>
+  <div class="floor" aria-hidden="true"></div>
+  <p class="ver">PLITH {release.version}</p>
+  <div class="art" aria-hidden="true">
+    <img class="ring r1" data-ring="0" src="/worlds/halka/ring-1.webp" alt="" width="434" height="214" />
+    <img class="ring r2" data-ring="1" src="/worlds/halka/ring-2.webp" alt="" width="592" height="250" />
+    <img class="ring r3" data-ring="2" src="/worlds/halka/ring-3.webp" alt="" width="704" height="260" />
+    <img class="disc" src="/worlds/halka/disc.webp" alt="" width="274" height="148" />
+  </div>
+  <ol class="steps">
+    {steps.map((label, i) => <li data-step={i}><b>{i + 1}</b>{label}</li>)}
+  </ol>
+  <div class="foot">
+    <p class="msg" data-lead aria-live="polite">{t("SetupLeadStart")}</p>
+    <p class="sub" data-sub></p>
+    <button type="button" class="go" data-go>{t("SetupInstall")}</button>
+  </div>
+</figure>
+
+<script>
+  import { mountMiniSetup } from "../scripts/mini-setup.ts";
+  mountMiniSetup();
+</script>
+
+<style>
+  .win {
+    --u: calc(100cqw / 640); position: relative; margin: 0; aspect-ratio: 640 / 420; container-type: inline-size;
+    border-radius: 14px; overflow: hidden; color: #141a05; box-shadow: 0 30px 60px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .4);
+  }
+  .floor { position: absolute; inset: 0; background: url(/worlds/halka/floor.webp) 0 0 / 100% auto, #ccfa0d; }
+  .ver { position: absolute; left: calc(22 * var(--u)); top: calc(16 * var(--u)); font: 500 calc(11 * var(--u)) var(--mono); letter-spacing: .1em; }
+  .art { position: absolute; inset: 0; }
+  .art img { position: absolute; height: auto; }
+  .disc { left: calc(251 * var(--u)); top: 0; width: calc(137 * var(--u)); }
+  .ring { opacity: .22; transition: opacity 500ms var(--ease), transform 500ms var(--ease); transform: scale(.97); transform-origin: 50% 0; }
+  .ring.pressed { opacity: 1; transform: none; }
+  .r1 { left: calc(211 * var(--u)); top: calc(25 * var(--u)); width: calc(217 * var(--u)); }
+  .r2 { left: calc(171 * var(--u)); top: calc(55 * var(--u)); width: calc(296 * var(--u)); }
+  .r3 { left: calc(143 * var(--u)); top: calc(95 * var(--u)); width: calc(352 * var(--u)); }
+  .steps { position: absolute; left: calc(470 * var(--u)); top: calc(84 * var(--u)); list-style: none; display: grid; gap: calc(26 * var(--u)); font: 500 calc(11 * var(--u)) var(--mono); letter-spacing: .1em; }
+  .steps li { opacity: .45; transition: opacity 300ms var(--ease); white-space: nowrap; }
+  .steps li b { font-weight: 500; margin-right: calc(8 * var(--u)); }
+  .steps li.active, .steps li.done { opacity: 1; }
+  .steps li.active b { background: #141a05; color: #ccfa0d; padding: 0 calc(4 * var(--u)); }
+  .foot { position: absolute; left: 0; right: 0; top: calc(262 * var(--u)); display: grid; justify-items: center; gap: calc(10 * var(--u)); text-align: center; padding-inline: calc(30 * var(--u)); }
+  .msg { font-weight: 600; font-size: calc(19 * var(--u)); letter-spacing: -.01em; min-height: 1.3em; color: #141a05; }
+  .sub { font-size: calc(13 * var(--u)); color: #3a4512; min-height: 1.3em; }
+  .go {
+    margin-top: calc(4 * var(--u)); min-height: calc(40 * var(--u)); min-width: calc(150 * var(--u)); padding: 0 calc(22 * var(--u));
+    border-radius: 999px; background: radial-gradient(ellipse 80% 60% at 50% 10%, #3a3a36, #0b0b0a 70%); color: #ccfa0d;
+    font: 600 calc(13 * var(--u)) var(--sans); letter-spacing: .06em; box-shadow: 0 6px 14px rgb(30 40 0 / .35);
+  }
+  .go:disabled { opacity: .55; cursor: default; }
+  /* On a phone the 640-wide window would shrink its text below reading size: keep readable
+     minimums and let the window grow downward with its message instead. */
+  @media (max-width: 600px) {
+    .win { aspect-ratio: auto; }
+    .ver { font-size: 10px; }
+    .steps { font-size: 10px; gap: calc(20 * var(--u)); }
+    .foot { position: relative; top: auto; padding: calc(250 * var(--u)) 16px 20px; gap: 8px; }
+    .msg { font-size: 16px; }
+    .sub { font-size: 13px; }
+    .go { font-size: 13px; min-height: 42px; min-width: 140px; }
+  }
+  .go:focus-visible { outline-color: #141a05; }
+</style>

@@ -1,4 +1,8 @@
 ---
+/**
+ * The five worlds as panels you can try: pointing at one plays that world's own opening
+ * motion (theme.ini `motion.open`), and "Wear it" puts the whole page in it.
+ */
 import WorldPrint from "./WorldPrint.astro";
 import { WORLDS } from "../lib/worlds.ts";
 import { copyFor } from "../content/index.ts";
@@ -10,22 +14,27 @@ const s = copyFor(lang).worlds;
 <section class="section worlds" id="worlds">
   <div class="wrap">
     <div class="head">
-      <div>
-        <h2 class="h2">{s.title}</h2>
-      </div>
-      <div>
-        <p class="lead">{s.lead}</p>
-        <p class="note"><a href="#top">{s.note}</a></p>
-      </div>
+      <h2 class="h2">{s.title}</h2>
+      <p class="lead">{s.lead}</p>
     </div>
-    <ul class="strip">
+    <ul class="strip" data-world-panels data-wear={s.wear} data-worn={s.worn}>
       {WORLDS.map((w) => (
-        <li class="panel" data-world={w.id}>
+        <li class="panel" data-world={w.id} data-panel={w.id}>
           <div class="sheet" data-world={w.id}><WorldPrint /></div>
-          <span class="mini-cap" aria-hidden="true"></span>
+          {w.id === "halka" && (
+            <div class="halka-art" aria-hidden="true">
+              <img class="r1" src="/worlds/halka/ring-1.webp" alt="" width="434" height="214" />
+              <img class="r2" src="/worlds/halka/ring-2.webp" alt="" width="592" height="250" />
+              <img class="r3" src="/worlds/halka/ring-3.webp" alt="" width="704" height="260" />
+              <img class="disc" src="/worlds/halka/disc.webp" alt="" width="274" height="148" />
+            </div>
+          )}
+          {w.id === "kablo" && <img class="slack" src="/worlds/kablo/wire-slack.webp" alt="" aria-hidden="true" width="1328" height="76" />}
+          {w.id !== "halka" && <span class="mini-cap" aria-hidden="true"></span>}
           <div class="txt">
             <h3>{w.name}</h3>
             <p>{w.blurb[lang]}.</p>
+            <button type="button" class="wear" data-wear-id={w.id} aria-pressed="false">{s.wear}</button>
           </div>
         </li>
       ))}
@@ -33,22 +42,45 @@ const s = copyFor(lang).worlds;
   </div>
 </section>
 
+<script>
+  import { mountWorldPanels } from "../scripts/world-panels.ts";
+  mountWorldPanels();
+</script>
+
 <style>
   .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
-  .note { margin-top: 14px; font-size: 15px; color: var(--muted); }
-  .note a { text-underline-offset: 4px; }
   .strip { margin-top: 56px; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-  .panel { position: relative; height: 440px; border-radius: 6px; overflow: hidden; color: var(--w-ink); }
+  .panel { position: relative; height: 460px; border-radius: 6px; overflow: hidden; color: var(--w-ink); }
   .panel[data-world="gece"] .sheet { box-shadow: inset 0 0 0 1px var(--line); border-radius: 6px; }
   .panel .sheet { --cap-w: 100px; background-size: 360px auto, auto; }
+  .panel[data-panel="halka"] .p-halka { display: none; }
   .mini-cap { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 100px; height: 37px; background: #0b0b0a; border-radius: 0 0 50px 50px / 0 0 37px 37px; box-shadow: 0 0 0 1px rgb(236 233 226 / .08); }
+
+  /* Halka at the app's own geometry: a 640 x 420 DIP island, source centre at (320, 33). */
+  .halka-art { position: absolute; left: 50%; top: 0; width: 170%; aspect-ratio: 640 / 420; transform: translateX(-50%); pointer-events: none; }
+  .halka-art img { position: absolute; height: auto; }
+  .halka-art .disc { left: calc(251 / 640 * 100%); top: 0; width: calc(137 / 640 * 100%); }
+  .halka-art .r1 { left: calc(211 / 640 * 100%); top: calc(25 / 420 * 100%); width: calc(217 / 640 * 100%); }
+  .halka-art .r2 { left: calc(171 / 640 * 100%); top: calc(55 / 420 * 100%); width: calc(296 / 640 * 100%); }
+  .halka-art .r3 { left: calc(143 / 640 * 100%); top: calc(95 / 420 * 100%); width: calc(352 / 640 * 100%); }
+
+  .slack { position: absolute; left: -2%; width: 104%; height: 16px; top: 15px; opacity: 0; pointer-events: none; }
+
   .txt { position: absolute; left: 20px; right: 20px; bottom: 20px; }
   h3 { font-weight: 600; font-size: 24px; letter-spacing: -.01em; }
   .txt p { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--w-muted); min-height: 2.9em; }
+  .wear {
+    margin-top: 14px; min-height: 40px; padding: 0 14px; border-radius: 4px;
+    border: 1.5px solid var(--w-ink); color: var(--w-ink); font-weight: 600; font-size: 14px;
+    transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+  }
+  .wear:hover { background: color-mix(in srgb, var(--w-ink) 10%, transparent); }
+  .wear[aria-pressed="true"] { background: var(--w-ink); color: var(--w-on-ink); }
+  .wear:focus-visible { outline-color: var(--w-ink); }
   @media (max-width: 1000px) {
     .head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .panel { height: 300px; }
-    .panel:last-child { grid-column: span 2; height: 200px; }
+    .panel { height: 320px; }
+    .panel:last-child { grid-column: span 2; height: 220px; }
   }
 </style>

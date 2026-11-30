@@ -3,6 +3,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorldStyles from "./WorldStyles.astro";
 import Hero from "./Hero.astro";
+import Dock from "./Dock.astro";
 import LangSuggest from "./LangSuggest.astro";
 import IslandPages from "./IslandPages.astro";
 import Worlds from "./Worlds.astro";
@@ -20,6 +21,7 @@ const lang = langOf(Astro.currentLocale);
   <WorldStyles />
   <main>
     <Hero />
+    <Dock />
     {lang === DEFAULT_LANG && <LangSuggest />}
     <IslandPages />
     <Worlds />

@@ -14,7 +14,11 @@ export function mountSmoothScroll(): void {
   const update = () => {
     const want = fine.matches && !reduced.matches;
     if (want && !lenis) {
-      lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1, anchors: { offset: 0 } });
+      lenis = new Lenis({
+        autoRaf: true, lerp: 0.1, wheelMultiplier: 1, anchors: { offset: 0 },
+        // A focused game screen takes the wheel for its volume; everywhere else Lenis scrolls.
+        prevent: (node: HTMLElement) => node.closest?.("[data-game-screen]") === document.activeElement,
+      });
     } else if (!want && lenis) {
       lenis.destroy();
       lenis = null;

@@ -1,0 +1,86 @@
+---
+/**
+ * A game screen you can turn the volume on: arrow keys while it has focus, the wheel over it
+ * while it has focus, or the buttons. Plith's readout springs to the level and leaves upward
+ * after a moment, like the real one. With "hide Windows' own flyout" off, a ghost of the
+ * native flyout shows too, which is what Plith hides.
+ */
+import { copyFor } from "../content/index.ts";
+import { appText } from "../content/app-strings.gen.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).games;
+const device = appText(lang, "KindHeadphones");
+---
+
+<div class="game" data-game>
+  <figure class="screen" tabindex="0" aria-label={`${s.figure}. ${s.hint}`} data-game-screen>
+    <div class="scene" aria-hidden="true"><i class="sun"></i><i class="far"></i><i class="near"></i><i class="ground"></i></div>
+    <div class="osd shown" aria-hidden="true" data-osd>
+      <span class="dev">{device}</span>
+      <span class="bar"><b data-osd-fill style="width:62%"></b></span>
+      <span class="val" data-osd-value>62</span>
+    </div>
+    <div class="ghost" aria-hidden="true" data-ghost><i></i><span><b data-ghost-fill style="width:62%"></b></span></div>
+    <figcaption>{s.caption}</figcaption>
+  </figure>
+  <div class="controls">
+    <button type="button" class="key" data-vol="-1" aria-label={s.down}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.8" /></svg></button>
+    <button type="button" class="key" data-vol="1" aria-label={s.up}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 6h8M6 2v8" stroke="currentColor" stroke-width="1.8" /></svg></button>
+    <p class="hint">{s.hint}</p>
+    <label class="toggle"><input type="checkbox" checked data-hide-flyout /><span>{s.flyout}</span></label>
+  </div>
+  <p class="sr-only" aria-live="polite" data-osd-live></p>
+</div>
+
+<script>
+  import { mountGameOsd } from "../scripts/game-osd.ts";
+  mountGameOsd();
+</script>
+
+<style>
+  .screen { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #0d1018; outline: 1px solid var(--line); cursor: ns-resize; }
+  .screen:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  .scene i { position: absolute; display: block; }
+  .scene .sun { inset: 0; background: radial-gradient(circle at 70% 58%, #f2b15f 0 3%, rgb(242 140 70 / .55) 8%, transparent 30%), linear-gradient(#1a2140, #3b2c4d 52%, #8a4b4b 70%, #2a1d26 78%); }
+  .scene .far { left: -5%; right: -5%; bottom: 22%; height: 30%; background: radial-gradient(ellipse 30% 60% at 20% 100%, #2b2236 60%, transparent 61%), radial-gradient(ellipse 34% 70% at 62% 100%, #2b2236 60%, transparent 61%), radial-gradient(ellipse 26% 50% at 92% 100%, #2b2236 60%, transparent 61%); opacity: .9; }
+  .scene .near { left: -10%; right: -10%; bottom: 10%; height: 28%; background: radial-gradient(ellipse 40% 70% at 30% 100%, #17121c 60%, transparent 61%), radial-gradient(ellipse 45% 80% at 85% 100%, #17121c 60%, transparent 61%); }
+  .scene .ground { left: 0; right: 0; bottom: 0; height: 14%; background: #110d14; }
+
+  /* Plith's readout: enters from the top edge, leaves back into it. */
+  .osd {
+    position: absolute; left: 50%; top: 0; width: min(64%, 440px);
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
+    padding: 14px 20px 16px; background: #0b0b0a; border: 1px solid #2b2824; border-top: 0; border-radius: 0 0 16px 16px;
+    font: 400 12px var(--mono); letter-spacing: .1em; color: #a39e94;
+    transform: translate(-50%, -105%); transition: transform 240ms var(--ease);
+  }
+  .osd.shown { transform: translate(-50%, 0); }
+  .bar { height: 2px; background: #4a463f; position: relative; }
+  .bar b { position: absolute; left: 0; top: -1px; height: 4px; background: var(--lime); }
+  .bar b::after { content: ""; position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; background: var(--lime); }
+  .val { color: var(--paper); font-size: 15px; letter-spacing: .02em; min-width: 2.2ch; text-align: right; }
+
+  /* A ghost of Windows' own volume flyout, near the bottom, shown only when Plith does not hide it. */
+  .ghost {
+    position: absolute; left: 50%; bottom: 14%; width: min(46%, 300px); height: 40px; padding: 0 14px;
+    display: flex; align-items: center; gap: 12px; border-radius: 8px;
+    background: rgb(44 44 48 / .92); box-shadow: 0 8px 24px rgb(0 0 0 / .4);
+    opacity: 0; transform: translate(-50%, 8px); transition: opacity 160ms var(--ease), transform 200ms var(--ease);
+  }
+  .ghost.shown { opacity: 1; transform: translate(-50%, 0); }
+  .ghost i { width: 14px; height: 14px; border-radius: 2px; background: #d8d8dc; clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%); flex: none; }
+  .ghost span { position: relative; flex: 1; height: 4px; border-radius: 2px; background: #5c5c62; }
+  .ghost span b { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #4c9be8; }
+
+  figcaption { position: absolute; left: 16px; bottom: 12px; font: 400 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(236 233 226 / .7); }
+
+  .controls { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .key { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--paper); }
+  .key:hover { border-color: var(--paper); }
+  .key:active { background: var(--night-3); }
+  .hint { flex: 1 1 220px; font-size: 14px; color: var(--muted); }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--lime); }
+  @media (max-width: 600px) { .osd { width: 86%; gap: 10px; padding: 10px 14px 12px; font-size: 10px; } }
+</style>

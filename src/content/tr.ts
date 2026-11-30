@@ -34,6 +34,7 @@ export const tr: SiteCopy = {
     lead: "Boştayken üst kenarda küçük siyah bir haptır. Tıklayınca açılır, üzerine gelince hiçbir şey açılmaz.",
     tablist: "Ada sayfaları",
     swipe: "Sayfanın tamamını görmek için resmi kaydır.",
+    shelfHint: "Bilgisayarından bir dosyayı rafa sürükle. Bu sayfada kalır, hiçbir şey yüklenmez.",
     pages: [
       { id: "audio", tab: "Ses",
         alt: "Plith ses sayfası: kulaklık, hoparlör ve Discord bus'larına bağlı dört Voicemeeter şeridi",
@@ -62,6 +63,8 @@ export const tr: SiteCopy = {
     lead:
       "Dünya, renk değişikliği değil bir malzemedir: kendi yüzeyi, kenarı ve açılış hareketi vardır, mürekkebi de her kelime okunur kalacak şekilde ayarlanmıştır.",
     note: "Hepsini bu sayfanın tepesindeki seçiciden dene.",
+    wear: "Kullan",
+    worn: "Kullanılıyor",
   },
   games: {
     title: "Oyun ekranın tamamını kaplasa da orada.",
@@ -74,6 +77,10 @@ export const tr: SiteCopy = {
     ],
     figure: "Tam ekran bir oyunun üstüne çizilen Plith ses göstergesi",
     caption: "Özel tam ekran · plith-osd.exe çizer",
+    hint: "Ok tuşlarına bas, oyunun üstünde tekerleği çevir ya da düğmeleri kullan.",
+    up: "Sesi aç",
+    down: "Sesi kıs",
+    flyout: "Windows'un kendi göstergesini gizle",
   },
   measured: {
     title: "Buradaki her iddianın arkasında bir ölçüm var.",
@@ -105,6 +112,9 @@ export const tr: SiteCopy = {
       { title: "Dürüst bir sertifika", text: "Kurulum ve OSD yardımcısı, yalnızca kod imzalamayla sınırlı, kendinden imzalı bir sertifikayla imzalıdır. Windows yardımcının tam ekran oyunların üstüne çizmesine izin versin diye kurulum sertifikaya bu bilgisayarda güvenir. Sonraki bir sürümde gerçek bir kod imzalama sertifikası onun yerini alacak." },
     ],
     languagesTitle: "Sekiz dil",
+    sample: "Plith kurulumu, canlı örnek",
+    again: "Yeniden çalıştır",
+    langHint: "Bir dil seç, ada o dilde cevap versin.",
   },
   download: {
     title: "Windows 11 için Plith.",

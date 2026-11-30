@@ -33,6 +33,7 @@ export const de: SiteCopy = {
     lead: "In Ruhe ist sie eine kleine schwarze Pille am oberen Rand. Ein Klick öffnet sie; beim Darüberfahren passiert nichts.",
     tablist: "Seiten der Insel",
     swipe: "Wische über das Bild, um die ganze Seite zu sehen.",
+    shelfHint: "Zieh eine Datei von deinem Computer in die Ablage. Sie bleibt auf dieser Seite, nichts wird hochgeladen.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Plith-Audioseite: vier Voicemeeter-Strips, geroutet auf die Busse Headset, Lautsprecher und Discord",
@@ -61,6 +62,8 @@ export const de: SiteCopy = {
     lead:
       "Eine Welt ist ein Material, kein Farbtausch: eigene Oberfläche, eigener Rand, eigene Öffnungsbewegung, mit Schrift, die darauf immer gut lesbar bleibt.",
     note: "Probier jede im Auswahlfeld oben auf dieser Seite aus.",
+    wear: "Verwenden",
+    worn: "Aktiv",
   },
   games: {
     title: "Auch da, wenn das Spiel den ganzen Bildschirm einnimmt.",
@@ -73,6 +76,10 @@ export const de: SiteCopy = {
     ],
     figure: "Pliths Lautstärkeanzeige über einem Vollbildspiel",
     caption: "Exklusives Vollbild · gezeichnet von plith-osd.exe",
+    hint: "Drück die Pfeiltasten, scroll über dem Spiel oder nutz die Tasten.",
+    up: "Lauter",
+    down: "Leiser",
+    flyout: "Windows-eigene Anzeige ausblenden",
   },
   measured: {
     title: "Hinter jeder Aussage steht ein Messwert.",
@@ -104,6 +111,9 @@ export const de: SiteCopy = {
       { title: "Ein ehrliches Zertifikat", text: "Setup und OSD-Helfer sind mit einem selbstsignierten Zertifikat signiert, das nur für Codesignierung gilt. Das Setup vertraut ihm auf diesem Rechner, damit Windows dem Helfer erlaubt, über Vollbildspiele zu zeichnen. In einer späteren Version ersetzt es ein echtes Codesignatur-Zertifikat." },
     ],
     languagesTitle: "Acht Sprachen",
+    sample: "Plith-Setup als Live-Beispiel",
+    again: "Noch einmal",
+    langHint: "Wähl eine Sprache, die Insel antwortet darin.",
   },
   download: {
     title: "Plith für Windows 11.",

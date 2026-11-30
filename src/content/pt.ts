@@ -33,6 +33,7 @@ export const pt: SiteCopy = {
     lead: "Em repouso é uma pequena pílula preta na borda superior. Um clique a abre; nada aparece ao passar o mouse.",
     tablist: "Páginas da ilha",
     swipe: "Deslize a imagem para ver a página inteira.",
+    shelfHint: "Arraste um arquivo do seu computador para a estante. Ele fica nesta página, nada é enviado.",
     pages: [
       { id: "audio", tab: "Áudio",
         alt: "Página de áudio do Plith: quatro faixas do Voicemeeter roteadas para os barramentos de fone, alto-falantes e Discord",
@@ -61,6 +62,8 @@ export const pt: SiteCopy = {
     lead:
       "Um mundo é um material, não uma troca de cor: tem superfície, borda e movimento de abertura próprios, com a tinta ajustada para que cada palavra continue legível.",
     note: "Experimente cada um no seletor no topo desta página.",
+    wear: "Usar",
+    worn: "Em uso",
   },
   games: {
     title: "Continua lá quando o jogo ocupa a tela toda.",
@@ -73,6 +76,10 @@ export const pt: SiteCopy = {
     ],
     figure: "O indicador de volume do Plith desenhado sobre um jogo em tela cheia",
     caption: "Tela cheia exclusiva · desenhado pelo plith-osd.exe",
+    hint: "Pressione as setas, role sobre o jogo ou use os botões.",
+    up: "Aumentar volume",
+    down: "Diminuir volume",
+    flyout: "Ocultar o indicador do Windows",
   },
   measured: {
     title: "Cada afirmação aqui traz a medição por trás.",
@@ -104,6 +111,9 @@ export const pt: SiteCopy = {
       { title: "Um certificado honesto", text: "O instalador e o auxiliar do OSD são assinados com um certificado autoassinado, limitado à assinatura de código. O instalador o aceita nesta máquina para que o Windows deixe o auxiliar desenhar sobre jogos em tela cheia. Uma versão futura o substitui por um certificado de assinatura de código de verdade." },
     ],
     languagesTitle: "Oito idiomas",
+    sample: "A instalação do Plith, como exemplo ao vivo",
+    again: "Repetir",
+    langHint: "Escolha um idioma e a ilha responde nele.",
   },
   download: {
     title: "Plith para Windows 11.",

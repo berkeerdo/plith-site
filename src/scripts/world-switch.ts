@@ -41,6 +41,8 @@ export function mountWorldSwitch(): void {
     const floor = WORLDS.find((w) => w.id === id)?.floor;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta && floor) meta.content = floor;
+    // Other parts of the page (world panels, the pinned island) follow the worn world.
+    dispatchEvent(new CustomEvent("plith:world", { detail: id }));
   };
   const render = () => { drop.style.transform = `translate3d(0, ${(pos - 1) * 100}%, 0)`; };
 
@@ -88,9 +90,10 @@ export function mountWorldSwitch(): void {
     frame = requestAnimationFrame(step);
   };
 
-  const pick = (id: WorldId) => {
+  const pick = (id: WorldId, instant = false) => {
     showPick(id);
-    if (reduced.matches) {
+    // No drop when motion is reduced, or when the hero is off screen and nobody would see it.
+    if (reduced.matches || instant) {
       stop();
       drop.hidden = true;
       dropWorld = null;
@@ -129,8 +132,14 @@ export function mountWorldSwitch(): void {
       e.preventDefault();
       radios[next].focus();
       const id = radios[next].dataset.pick;
-      if (isWorld(id)) pick(id);
+      if (isWorld(id)) pick(id, host.getBoundingClientRect().bottom < 0);
     });
+  });
+
+  // A world panel further down asks for a world by event, so it needs no handle on the hero.
+  addEventListener("plith:wear", (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    if (isWorld(id)) pick(id, host.getBoundingClientRect().bottom < 0);
   });
 
   // The inline head script may have applied a remembered world; reflect it in the picker.

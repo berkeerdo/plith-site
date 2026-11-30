@@ -37,6 +37,7 @@ export const en = {
     lead: "At rest it is a small black pill at the top edge. A click opens it; nothing pops up on hover.",
     tablist: "Island pages",
     swipe: "Swipe the picture to see the whole page.",
+    shelfHint: "Drag a file from your computer onto the shelf. It stays in this page; nothing is uploaded.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Plith audio page: four Voicemeeter strips routed to headset, speakers and Discord buses",
@@ -65,6 +66,8 @@ export const en = {
     lead:
       "A world is a material, not a colour swap: its own surface, edge and opening motion, with ink tuned so every word stays readable on it.",
     note: "Try each one in the picker at the top of this page.",
+    wear: "Wear it",
+    worn: "Worn",
   },
   games: {
     title: "Still there when the game takes the whole screen.",
@@ -77,6 +80,10 @@ export const en = {
     ],
     figure: "Plith's volume readout drawn over a fullscreen game",
     caption: "Exclusive fullscreen · drawn by plith-osd.exe",
+    hint: "Press the arrow keys, scroll over the game or use the buttons.",
+    up: "Volume up",
+    down: "Volume down",
+    flyout: "Hide Windows' own flyout",
   },
   measured: {
     title: "Every claim here carries the reading behind it.",
@@ -108,6 +115,9 @@ export const en = {
       { title: "An honest certificate", text: "The setup and the OSD helper are signed with a self-signed certificate, limited to code signing. Setup trusts it on this machine so Windows lets the helper draw over fullscreen games. A real code-signing certificate replaces it in a later release." },
     ],
     languagesTitle: "Eight languages",
+    sample: "Plith's setup, as a live sample",
+    again: "Run again",
+    langHint: "Pick a language and the island answers in it.",
   },
   download: {
     title: "Plith for Windows 11.",

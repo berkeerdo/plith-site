@@ -1,0 +1,69 @@
+---
+/**
+ * The island, pinned to the top edge once the hero has scrolled away. Like the real Plith
+ * island it reacts to what is in front of it: each section the reader reaches gives it a
+ * different state. Decorative (aria-hidden): every fact it shows is also in the page text.
+ */
+import { langOf, formatSize } from "../lib/langs.ts";
+import { appText } from "../content/app-strings.gen.ts";
+import { loadPlithRelease } from "../lib/plith-release.ts";
+const release = await loadPlithRelease();
+const lang = langOf(Astro.currentLocale);
+const ms = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(1000 / 240);
+---
+
+<div class="dock" data-dock aria-hidden="true">
+  <div class="pill" data-dock-pill>
+    <div class="state" data-state="island"><i class="flow"></i><span data-dock-tab>{appText(lang, "TabAudio")}</span><b>A1</b></div>
+    <div class="state" data-state="worlds"><i class="swatch" data-dock-swatch></i><span data-dock-world>Halka</span></div>
+    <div class="state" data-state="games"><span class="mono">{appText(lang, "KindHeadphones")}</span><span class="bar"><b data-dock-progress></b></span><span class="num" data-dock-value>0</span></div>
+    <div class="state" data-state="measured"><i class="flow"></i><span class="num">240 fps</span><b>{ms} ms</b></div>
+    <div class="state" data-state="setup"><span>Plith {release.version}</span><span class="bar"><b data-dock-progress></b></span></div>
+    <div class="state" data-state="faq"><i class="flow"></i><span>Nightcall · Kavinsky</span></div>
+    <div class="state" data-state="download">
+      <svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1.5 11h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+      <span>{release.version} · {formatSize(release.sizeBytes, lang)}</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountDock } from "../scripts/dock.ts";
+  mountDock();
+</script>
+
+<style>
+  .dock { position: fixed; left: 50%; top: 0; z-index: 20; transform: translate(-50%, -110%); transition: transform 260ms var(--ease); pointer-events: none; }
+  .dock.on { transform: translate(-50%, 0); }
+  .pill {
+    position: relative; height: 44px; overflow: hidden;
+    background: #0b0b0a; border: 1px solid #2b2824; border-top: 0; border-radius: 0 0 16px 16px;
+    box-shadow: 0 10px 26px rgb(0 0 0 / .35);
+    transition: width 280ms var(--ease);
+  }
+  .state {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 0 20px; white-space: nowrap; color: #a39e94; font-size: 14px;
+    opacity: 0; transform: translateY(-100%);
+    transition: transform 220ms var(--ease), opacity 160ms var(--ease);
+  }
+  /* A new state arrives from the top edge; the old one leaves downward and fades. */
+  .state.on { opacity: 1; transform: none; }
+  .state.out { opacity: 0; transform: translateY(60%); }
+  /* Children keep their own width: the pill is sized from them, so they must not shrink to it
+     (the global min-width: 0 would let them). */
+  .state > * { flex: none; }
+  .state span:first-of-type, .state .num { color: #ece9e2; }
+  .state b { font: 400 11px var(--mono); letter-spacing: .08em; color: #8a847a; }
+  .mono { font: 400 11px var(--mono); letter-spacing: .1em; }
+  .num { font: 500 13px var(--mono); }
+  .flow { width: 10px; height: 10px; background: var(--lime); flex: none; }
+  .swatch { width: 18px; height: 18px; border-radius: 3px; background: var(--w-image) 0 0 / 120px auto, var(--w-floor); outline: 1px solid rgb(236 233 226 / .2); }
+  .bar { position: relative; width: 120px; height: 2px; background: #4a463f; }
+  .bar b { position: absolute; left: 0; top: -1px; height: 4px; width: 0; background: var(--lime); }
+  .state[data-state="download"] { color: var(--lime); }
+  .state[data-state="download"] span { color: var(--lime); font: 500 13px var(--mono); }
+  @media (prefers-reduced-motion: reduce) {
+    .dock, .pill, .state { transition-duration: 1ms; }
+  }
+</style>

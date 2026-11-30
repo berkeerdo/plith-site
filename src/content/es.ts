@@ -33,6 +33,7 @@ export const es: SiteCopy = {
     lead: "En reposo es una pequeña píldora negra en el borde superior. Un clic la abre; al pasar el cursor no aparece nada.",
     tablist: "Páginas de la isla",
     swipe: "Desliza la imagen para ver la página completa.",
+    shelfHint: "Arrastra un archivo de tu ordenador al estante. Se queda en esta página, no se sube nada.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Página de audio de Plith: cuatro canales de Voicemeeter enrutados a los buses de auriculares, altavoces y Discord",
@@ -61,6 +62,8 @@ export const es: SiteCopy = {
     lead:
       "Un mundo es un material, no un cambio de color: tiene su propia superficie, su borde y su movimiento de apertura, con una tinta ajustada para que cada palabra se lea bien sobre él.",
     note: "Prueba cada uno con el selector en la parte superior de esta página.",
+    wear: "Usar",
+    worn: "En uso",
   },
   games: {
     title: "Sigue ahí cuando el juego ocupa toda la pantalla.",
@@ -73,6 +76,10 @@ export const es: SiteCopy = {
     ],
     figure: "El indicador de volumen de Plith dibujado sobre un juego a pantalla completa",
     caption: "Pantalla completa exclusiva · dibujado por plith-osd.exe",
+    hint: "Pulsa las flechas, gira la rueda sobre el juego o usa los botones.",
+    up: "Subir volumen",
+    down: "Bajar volumen",
+    flyout: "Ocultar el indicador de Windows",
   },
   measured: {
     title: "Cada afirmación aquí lleva la medición que la respalda.",
@@ -104,6 +111,9 @@ export const es: SiteCopy = {
       { title: "Un certificado honesto", text: "El instalador y el ayudante del OSD están firmados con un certificado autofirmado, limitado a la firma de código. El instalador lo marca como de confianza en este equipo para que Windows deje al ayudante dibujar sobre los juegos a pantalla completa. Un certificado de firma de código real lo reemplazará en una versión posterior." },
     ],
     languagesTitle: "Ocho idiomas",
+    sample: "La instalación de Plith, como ejemplo en vivo",
+    again: "Repetir",
+    langHint: "Elige un idioma y la isla responde en él.",
   },
   download: {
     title: "Plith para Windows 11.",

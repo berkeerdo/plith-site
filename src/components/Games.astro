@@ -1,9 +1,9 @@
 ---
+import GameOsd from "./GameOsd.astro";
 import { copyFor } from "../content/index.ts";
 import { langOf } from "../lib/langs.ts";
 const lang = langOf(Astro.currentLocale);
 const s = copyFor(lang).games;
-const OSD = { device: "LOGITECH G733", value: "62" };
 ---
 
 <section class="section games" id="games">
@@ -13,16 +13,7 @@ const OSD = { device: "LOGITECH G733", value: "62" };
       <p class="lead">{s.lead}</p>
       <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
     </div>
-
-    <figure class="screen" aria-label={s.figure}>
-      <div class="scene" aria-hidden="true"><i class="sun"></i><i class="far"></i><i class="near"></i><i class="ground"></i></div>
-      <div class="osd" aria-hidden="true">
-        <span class="dev">{OSD.device}</span>
-        <span class="bar"><b style={`width:${OSD.value}%`}></b></span>
-        <span class="val">{OSD.value}</span>
-      </div>
-      <figcaption>{s.caption}</figcaption>
-    </figure>
+    <GameOsd />
   </div>
 </section>
 
@@ -32,27 +23,5 @@ const OSD = { device: "LOGITECH G733", value: "62" };
   ul { margin-top: 28px; list-style: none; display: grid; gap: 14px; }
   li { position: relative; padding-left: 26px; color: var(--paper); }
   li::before { content: ""; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; background: var(--lime); }
-
-  /* A stand-in game frame: no real game art, only light and distance. */
-  .screen { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #0d1018; outline: 1px solid var(--line); }
-  .scene i { position: absolute; display: block; }
-  .scene .sun { inset: 0; background: radial-gradient(circle at 70% 58%, #f2b15f 0 3%, rgb(242 140 70 / .55) 8%, transparent 30%), linear-gradient(#1a2140, #3b2c4d 52%, #8a4b4b 70%, #2a1d26 78%); }
-  .scene .far { left: -5%; right: -5%; bottom: 22%; height: 30%; background: radial-gradient(ellipse 30% 60% at 20% 100%, #2b2236 60%, transparent 61%), radial-gradient(ellipse 34% 70% at 62% 100%, #2b2236 60%, transparent 61%), radial-gradient(ellipse 26% 50% at 92% 100%, #2b2236 60%, transparent 61%); opacity: .9; }
-  .scene .near { left: -10%; right: -10%; bottom: 10%; height: 28%; background: radial-gradient(ellipse 40% 70% at 30% 100%, #17121c 60%, transparent 61%), radial-gradient(ellipse 45% 80% at 85% 100%, #17121c 60%, transparent 61%); }
-  .scene .ground { left: 0; right: 0; bottom: 0; height: 14%; background: #110d14; }
-
-  .osd {
-    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-    width: min(64%, 440px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
-    padding: 14px 20px 16px; background: #0b0b0a; border: 1px solid #2b2824; border-top: 0; border-radius: 0 0 16px 16px;
-    font: 400 12px var(--mono); letter-spacing: .1em; color: #a39e94;
-  }
-  .bar { height: 2px; background: #4a463f; position: relative; }
-  .bar b { position: absolute; left: 0; top: -1px; height: 4px; background: var(--lime); }
-  .bar b::after { content: ""; position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; background: var(--lime); }
-  .val { color: var(--paper); font-size: 15px; letter-spacing: .02em; }
-  figcaption { position: absolute; left: 16px; bottom: 12px; font: 400 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(236 233 226 / .7); }
-
   @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 600px) { .osd { width: 86%; gap: 10px; padding: 10px 14px 12px; font-size: 10px; } }
 </style>

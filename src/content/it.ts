@@ -33,6 +33,7 @@ export const it: SiteCopy = {
     lead: "A riposo è una piccola pillola nera sul bordo superiore. Un clic la apre; al passaggio del mouse non succede nulla.",
     tablist: "Pagine dell'isola",
     swipe: "Scorri l'immagine per vedere la pagina intera.",
+    shelfHint: "Trascina un file dal tuo computer sulla mensola. Resta in questa pagina, non viene caricato nulla.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Pagina audio di Plith: quattro strip di Voicemeeter instradate verso i bus di cuffie, altoparlanti e Discord",
@@ -61,6 +62,8 @@ export const it: SiteCopy = {
     lead:
       "Un mondo è un materiale, non un cambio di colore: ha la sua superficie, il suo bordo e il suo movimento di apertura, con un inchiostro calibrato perché ogni parola resti leggibile.",
     note: "Provali uno per uno con il selettore in cima a questa pagina.",
+    wear: "Usa",
+    worn: "In uso",
   },
   games: {
     title: "Ancora lì quando il gioco prende tutto lo schermo.",
@@ -73,6 +76,10 @@ export const it: SiteCopy = {
     ],
     figure: "L'indicatore di volume di Plith disegnato sopra un gioco a schermo intero",
     caption: "Schermo intero esclusivo · disegnato da plith-osd.exe",
+    hint: "Premi le frecce, scorri sopra il gioco o usa i pulsanti.",
+    up: "Alza il volume",
+    down: "Abbassa il volume",
+    flyout: "Nascondi l'indicatore di Windows",
   },
   measured: {
     title: "Ogni affermazione qui ha la misura che la sostiene.",
@@ -104,6 +111,9 @@ export const it: SiteCopy = {
       { title: "Un certificato onesto", text: "L'installazione e l'helper OSD sono firmati con un certificato autofirmato, limitato alla firma del codice. L'installazione lo considera attendibile su questo computer, così Windows lascia che l'helper disegni sopra i giochi a schermo intero. Un vero certificato di firma del codice lo sostituirà in una versione futura." },
     ],
     languagesTitle: "Otto lingue",
+    sample: "L'installazione di Plith, come esempio dal vivo",
+    again: "Ripeti",
+    langHint: "Scegli una lingua e l'isola risponde in quella.",
   },
   download: {
     title: "Plith per Windows 11.",

@@ -34,6 +34,7 @@ export const fr: SiteCopy = {
     lead: "Au repos, c'est une petite pilule noire au bord supérieur. Un clic l'ouvre ; rien ne s'affiche au survol.",
     tablist: "Pages de l'îlot",
     swipe: "Faites glisser l'image pour voir toute la page.",
+    shelfHint: "Glissez un fichier de votre ordinateur sur l'étagère. Il reste dans cette page, rien n'est envoyé.",
     pages: [
       { id: "audio", tab: "Audio",
         alt: "Page audio de Plith : quatre strips Voicemeeter routés vers les bus casque, enceintes et Discord",
@@ -62,6 +63,8 @@ export const fr: SiteCopy = {
     lead:
       "Un univers est une matière, pas un simple changement de couleur : sa propre surface, son bord et son mouvement d'ouverture, avec une encre réglée pour que chaque mot reste lisible.",
     note: "Essayez-les un par un avec le sélecteur en haut de cette page.",
+    wear: "Utiliser",
+    worn: "Actif",
   },
   games: {
     title: "Toujours là quand le jeu prend tout l'écran.",
@@ -74,6 +77,10 @@ export const fr: SiteCopy = {
     ],
     figure: "L'affichage du volume de Plith dessiné sur un jeu en plein écran",
     caption: "Plein écran exclusif · dessiné par plith-osd.exe",
+    hint: "Appuyez sur les flèches, faites défiler sur le jeu ou utilisez les boutons.",
+    up: "Monter le volume",
+    down: "Baisser le volume",
+    flyout: "Masquer l'indicateur de Windows",
   },
   measured: {
     title: "Chaque affirmation vient avec la mesure qui la soutient.",
@@ -105,6 +112,9 @@ export const fr: SiteCopy = {
       { title: "Un certificat honnête", text: "L'installateur et l'utilitaire OSD sont signés avec un certificat auto-signé, limité à la signature de code. L'installateur lui fait confiance sur cette machine pour que Windows laisse l'utilitaire dessiner sur les jeux en plein écran. Un vrai certificat de signature de code le remplacera dans une prochaine version." },
     ],
     languagesTitle: "Huit langues",
+    sample: "L'installation de Plith, en exemple direct",
+    again: "Relancer",
+    langHint: "Choisissez une langue, l'îlot vous répond dans celle-ci.",
   },
   download: {
     title: "Plith pour Windows 11.",

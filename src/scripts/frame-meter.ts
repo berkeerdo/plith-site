@@ -57,7 +57,11 @@ export function mountFrameMeter(): void {
     const hz = Math.round(1000 / ms);
     if (displayLabel && Math.abs(hz - shownHz) > 2) {
       shownHz = hz;
-      displayLabel.textContent = `Your display: about ${hz} Hz, one frame every ${ms.toFixed(1)} ms`;
+      // The sentence comes from the page's language; numbers use that language's decimal mark.
+      const lang = document.documentElement.lang || "en";
+      const msText = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(ms);
+      const template = displayLabel.dataset.template ?? "{hz} Hz · {ms} ms";
+      displayLabel.textContent = template.replace("{hz}", String(hz)).replace("{ms}", msText);
     }
   };
 

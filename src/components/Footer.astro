@@ -1,7 +1,17 @@
 ---
-import { site } from "../content/site.ts";
+import { copyFor } from "../content/index.ts";
+import { LINKS } from "../content/media.ts";
+import { LANGS, langOf, pathFor } from "../lib/langs.ts";
 import { loadPlithRelease } from "../lib/plith-release.ts";
 const release = await loadPlithRelease();
+const lang = langOf(Astro.currentLocale);
+const f = copyFor(lang).footer;
+const links = [
+  { href: LINKS.repo, label: "GitHub" },
+  { href: LINKS.releases, label: f.releases },
+  { href: LINKS.issues, label: f.issues },
+  { href: LINKS.praxvon, label: "Praxvon" },
+];
 ---
 
 <footer>
@@ -9,13 +19,20 @@ const release = await loadPlithRelease();
     <div class="id">
       <img src="/icon-96.webp" width="32" height="32" alt="" />
       <div>
-        <!-- deploy.yml's smoke test reads this line: keep "vX.Y.Z · Free". -->
-        <p class="ver">v{release.version} · Free · MIT · Windows 11</p>
-        <p class="made">{site.footer.made}</p>
+        <!-- deploy.yml's smoke test reads this line on the English page: keep "vX.Y.Z · Free". -->
+        <p class="ver">v{release.version} · {f.free} · MIT · Windows 11</p>
+        <p class="made">{f.made}</p>
       </div>
     </div>
-    <nav aria-label="Project links">
-      {site.footer.links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}
+    <nav aria-label={f.linksLabel}>
+      {links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}
+    </nav>
+  </div>
+  <div class="wrap langs">
+    <nav aria-label={f.languages}>
+      {LANGS.map((l) => (
+        <a href={pathFor(l.code)} hreflang={l.tag} lang={l.tag} data-lang-link={l.code} aria-current={l.code === lang ? "true" : undefined}>{l.name}</a>
+      ))}
     </nav>
   </div>
 </footer>
@@ -30,4 +47,7 @@ const release = await loadPlithRelease();
   nav { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 15px; color: var(--muted); }
   nav a { text-decoration: none; padding-block: 10px; }
   nav a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
+  .langs { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .langs nav { gap: 6px 22px; font-size: 14px; }
+  .langs a[aria-current="true"] { color: var(--lime); }
 </style>

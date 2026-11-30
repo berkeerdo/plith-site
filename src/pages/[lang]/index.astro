@@ -1,0 +1,10 @@
+---
+import Page from "../../components/Page.astro";
+import { LANGS, DEFAULT_LANG } from "../../lib/langs.ts";
+
+export function getStaticPaths() {
+  return LANGS.filter((l) => l.code !== DEFAULT_LANG).map((l) => ({ params: { lang: l.code } }));
+}
+---
+
+<Page />

@@ -1,20 +1,29 @@
 /**
- * Every visible string on plith.app, in one typed module. Facts come from the Plith repo
- * (CHANGELOG 0.4.0, docs/VISION.md, theme packs) and the GitHub release; nothing here is a
- * claim the app does not make itself. A Turkish mirror can satisfy the same shape later.
+ * Every visible English string on plith.app. Facts come from the Plith repo (CHANGELOG 0.4.0,
+ * docs/VISION.md, theme packs) and the GitHub release; nothing here is a claim the app does
+ * not make itself. The other languages copy this shape exactly (`SiteCopy` in types.ts).
+ * Placeholders in braces ({hz}, {ms}, {lang}) are filled in at run time.
  */
-export const site = {
+export const en = {
   meta: {
     title: "Plith: the island at the top of Windows 11",
     description:
       "A dynamic island for Windows 11 that replaces the volume and brightness flyouts. Knows Voicemeeter, your real output and what is playing, and stays on top of fullscreen games. Free and open source.",
   },
-  nav: [
-    { href: "#island", label: "Island" },
-    { href: "#worlds", label: "Worlds" },
-    { href: "#games", label: "Games" },
-    { href: "#faq", label: "FAQ" },
-  ],
+  nav: {
+    label: "Sections",
+    island: "Island",
+    worlds: "Worlds",
+    games: "Games",
+    faq: "FAQ",
+    download: "Download",
+    language: "Language",
+  },
+  suggest: {
+    text: "This page is also in English.",
+    go: "Read it in English",
+    dismiss: "No thanks",
+  },
   hero: {
     title: "Sound comes down from the top of your screen.",
     lead:
@@ -22,31 +31,34 @@ export const site = {
     download: "Download for Windows",
     source: "Source on GitHub",
     picker: "Pick a world",
-    nowPlaying: "Nightcall · Kavinsky",
   },
   island: {
     title: "Click the island. Four pages, each doing one job.",
     lead: "At rest it is a small black pill at the top edge. A click opens it; nothing pops up on hover.",
+    tablist: "Island pages",
+    swipe: "Swipe the picture to see the whole page.",
     pages: [
-      { id: "audio", tab: "Audio", image: "/island/audio.webp", width: 1360, height: 664,
+      { id: "audio", tab: "Audio",
         alt: "Plith audio page: four Voicemeeter strips routed to headset, speakers and Discord buses",
         text: "Every strip and bus of Voicemeeter Standard, Banana or Potato, with meters and mute. Click a source, then an output, to route it. The lime line is where sound flows right now." },
-      { id: "media", tab: "Media", image: "/island/media.webp", width: 1360, height: 528,
+      { id: "media", tab: "Media",
         alt: "Plith media page: Midnight City by M83 playing, with the output it plays to",
         text: "What is playing in Spotify, a browser or any app Windows knows about, and which output it reaches." },
-      { id: "shelf", tab: "Shelf", image: "/island/shelf.webp", width: 1360, height: 404,
+      { id: "shelf", tab: "Shelf",
         alt: "Plith shelf page: an empty drop zone for files",
         text: "Drag a file over the island and the shelf opens. It waits there until you drag it out again." },
-      { id: "system", tab: "System", image: "/island/system.webp", width: 1360, height: 420,
+      { id: "system", tab: "System",
         alt: "Plith system page: monitor brightness at 70 percent and the microphone routed to bus B1",
         text: "Brightness for your monitor, even an external one, and your microphone. Hotkeys step brightness by the amount you choose." },
-      { id: "plain", tab: "Without Voicemeeter", image: "/island/audio-plain.webp", width: 1360, height: 556,
+      { id: "plain", tab: "Without Voicemeeter",
         alt: "Plith audio page without Voicemeeter: the default headset at 62 percent and other Windows outputs",
         text: "No Voicemeeter? The audio page shows your Windows outputs. Click one to make it the default, or pin the island to one output." },
     ],
-    rest: { image: "/island/welcome-rest.webp", width: 1360, height: 528,
+    rest: {
+      tab: "At rest",
       alt: "Plith at rest: the time, the weather read at 14:00 and today's songs on one line",
-      text: "Open with nothing to do and it shows the day: the time, the weather with the hour it was read, and the songs you played on one line." },
+      text: "Open with nothing to do and it shows the day: the time, the weather with the hour it was read, and the songs you played on one line.",
+    },
   },
   worlds: {
     title: "Five worlds. Each one leaves its own print.",
@@ -63,7 +75,8 @@ export const site = {
       "Windows' own flyout can stay hidden while Plith's readout runs.",
       "It draws in its own window above the game and never touches the game itself.",
     ],
-    osd: { device: "LOGITECH G733", value: "62" },
+    figure: "Plith's volume readout drawn over a fullscreen game",
+    caption: "Exclusive fullscreen · drawn by plith-osd.exe",
   },
   measured: {
     title: "Every claim here carries the reading behind it.",
@@ -76,10 +89,12 @@ export const site = {
       { value: "1", unit: "", what: "UAC prompt in setup", where: "Named on screen before it comes" },
     ],
     meter: {
-      title: "Frame time",
+      axis: "Frame time, ms · last 4 s",
+      chart: "Frame times of this page compared with Plith's 4.2 ms frame at 240 Hz",
       button: "Open and close",
       browser: "This page, in your browser",
       display: "Your display's frame",
+      displayLive: "Your display: about {hz} Hz, one frame every {ms} ms",
       plith: "Plith at 240 Hz: one frame every 4.2 ms",
       note: "The grey line is this page, measured live while the small island opens and closes. A browser can only draw as often as your display refreshes, so it follows the dashed line. The lime line is the frame Plith keeps on a 240 Hz screen, from the 0.4.0 release record. A web page cannot measure the app itself.",
     },
@@ -93,7 +108,6 @@ export const site = {
       { title: "An honest certificate", text: "The setup and the OSD helper are signed with a self-signed certificate, limited to code signing. Setup trusts it on this machine so Windows lets the helper draw over fullscreen games. A real code-signing certificate replaces it in a later release." },
     ],
     languagesTitle: "Eight languages",
-    languages: ["Türkçe", "English", "Deutsch", "Français", "Español", "Italiano", "Português", "Polski"],
   },
   download: {
     title: "Plith for Windows 11.",
@@ -116,17 +130,11 @@ export const site = {
     ],
   },
   footer: {
+    free: "Free",
     made: "Made by Berke Erdoğan at Praxvon.",
-    links: [
-      { href: "https://github.com/berkeerdo/Plith", label: "GitHub" },
-      { href: "https://github.com/berkeerdo/Plith/releases", label: "Releases" },
-      { href: "https://github.com/berkeerdo/Plith/issues", label: "Report an issue" },
-      { href: "https://praxvon.com", label: "Praxvon" },
-    ],
+    linksLabel: "Project links",
+    languages: "Languages",
+    releases: "Releases",
+    issues: "Report an issue",
   },
 } as const;
-
-/** "27.8 MB" from a byte count. */
-export function formatSize(bytes: number): string {
-  return `${(bytes / 1_000_000).toFixed(1)} MB`;
-}

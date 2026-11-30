@@ -1,0 +1,40 @@
+---
+/**
+ * On the English page only: if the browser prefers one of the other seven languages and the
+ * visitor has not chosen a language before, one quiet line offers that language, written in it.
+ * Never redirects.
+ */
+import { copyFor } from "../content/index.ts";
+import { LANGS, pathFor } from "../lib/langs.ts";
+const offers = Object.fromEntries(
+  LANGS.filter((l) => l.code !== "en").map((l) => {
+    const s = copyFor(l.code).suggest;
+    return [l.code, { text: s.text, go: s.go, dismiss: s.dismiss, href: pathFor(l.code) }];
+  }),
+);
+---
+
+<div class="suggest" data-lang-suggest hidden>
+  <p><span data-s-text></span> <a data-s-go href="/"></a></p>
+  <button type="button" data-s-dismiss></button>
+</div>
+<script type="application/json" data-lang-offers set:html={JSON.stringify(offers)} />
+
+<script>
+  import { mountLangSuggest } from "../scripts/lang-suggest.ts";
+  mountLangSuggest();
+</script>
+
+<style>
+  .suggest {
+    position: absolute; z-index: 8; top: 76px; right: var(--gutter); max-width: min(520px, calc(100% - 2 * var(--gutter)));
+    display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 16px;
+    background: var(--night-2); color: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 14px 30px rgb(0 0 0 / .35); font-size: 14px;
+  }
+  .suggest[hidden] { display: none; }
+  .suggest a { color: var(--lime); font-weight: 600; text-underline-offset: 3px; }
+  .suggest button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .suggest button:hover { color: var(--paper); border-color: var(--muted); }
+  @media (max-width: 600px) { .suggest { left: var(--gutter); right: var(--gutter); top: 72px; } }
+</style>

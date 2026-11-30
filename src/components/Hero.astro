@@ -1,11 +1,16 @@
 ---
 import Header from "./Header.astro";
 import WorldPrint from "./WorldPrint.astro";
-import { site, formatSize } from "../content/site.ts";
+import { copyFor } from "../content/index.ts";
+import { LINKS } from "../content/media.ts";
 import { WORLDS, DEFAULT_WORLD } from "../lib/worlds.ts";
+import { langOf, formatSize } from "../lib/langs.ts";
 import { loadPlithRelease } from "../lib/plith-release.ts";
 const release = await loadPlithRelease();
-const h = site.hero;
+const lang = langOf(Astro.currentLocale);
+const h = copyFor(lang).hero;
+/** A track title, the same in every language, like the app's own idle pill. */
+const NOW_PLAYING = "Nightcall · Kavinsky";
 ---
 
 <section class="hero" id="top" data-world={DEFAULT_WORLD} data-world-host>
@@ -21,7 +26,7 @@ const h = site.hero;
     } catch (e) {}
   </script>
 
-  <div class="cap" aria-hidden="true"><i></i><span>{h.nowPlaying}</span></div>
+  <div class="cap" aria-hidden="true"><i></i><span>{NOW_PLAYING}</span></div>
   <Header />
 
   <div class="copy wrap">
@@ -29,8 +34,8 @@ const h = site.hero;
       <h1>{h.title}</h1>
       <p class="lead-hero">{h.lead}</p>
       <div class="ctas">
-        <a class="btn dl" href={release.downloadUrl}>{h.download}<small>{release.version} · {formatSize(release.sizeBytes)}</small></a>
-        <a class="btn src" href="https://github.com/berkeerdo/Plith" rel="noopener">{h.source}</a>
+        <a class="btn dl" href={release.downloadUrl}>{h.download}<small>{release.version} · {formatSize(release.sizeBytes, lang)}</small></a>
+        <a class="btn src" href={LINKS.repo} rel="noopener">{h.source}</a>
       </div>
     </div>
 
@@ -40,12 +45,12 @@ const h = site.hero;
         {WORLDS.map((w) => (
           <button type="button" role="radio" class="chip" data-pick={w.id}
             aria-checked={w.id === DEFAULT_WORLD ? "true" : "false"} tabindex={w.id === DEFAULT_WORLD ? 0 : -1}
-            title={w.blurb}>
+            title={w.blurb[lang]} data-blurb={w.blurb[lang]}>
             <span class="swatch" data-world={w.id}></span><span class="name">{w.name}</span>
           </button>
         ))}
       </div>
-      <p class="blurb" data-world-blurb aria-live="polite">{WORLDS.find((w) => w.id === DEFAULT_WORLD)?.blurb}</p>
+      <p class="blurb" data-world-blurb aria-live="polite">{WORLDS.find((w) => w.id === DEFAULT_WORLD)?.blurb[lang]}</p>
     </div>
   </div>
 </section>

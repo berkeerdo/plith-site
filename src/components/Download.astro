@@ -1,10 +1,12 @@
 ---
 import WorldPrint from "./WorldPrint.astro";
-import { site, formatSize } from "../content/site.ts";
+import { copyFor } from "../content/index.ts";
+import { langOf, formatSize } from "../lib/langs.ts";
 import { DEFAULT_WORLD } from "../lib/worlds.ts";
 import { loadPlithRelease } from "../lib/plith-release.ts";
 const release = await loadPlithRelease();
-const s = site.download;
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).download;
 ---
 
 <section class="download" id="download" data-world={DEFAULT_WORLD} data-world-band>
@@ -14,7 +16,7 @@ const s = site.download;
     <h2>{s.title}</h2>
     <p class="lead-dl">{s.lead}</p>
     <div class="ctas">
-      <a class="btn dl" href={release.downloadUrl}>{s.button}<small>{release.version} · {formatSize(release.sizeBytes)}</small></a>
+      <a class="btn dl" href={release.downloadUrl}>{s.button}<small>{release.version} · {formatSize(release.sizeBytes, lang)}</small></a>
       <a class="btn src" href={release.releasePageUrl} rel="noopener">{s.notes}</a>
     </div>
     <p class="ss">{s.smartscreen}</p>

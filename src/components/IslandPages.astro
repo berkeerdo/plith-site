@@ -1,6 +1,10 @@
 ---
-import { site } from "../content/site.ts";
-const s = site.island;
+import { copyFor } from "../content/index.ts";
+import { ISLAND_MEDIA, islandSrc, type IslandMediaId } from "../content/media.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).island;
+const media = (id: string) => ISLAND_MEDIA[id as IslandMediaId];
 ---
 
 <section class="section island" id="island">
@@ -9,7 +13,7 @@ const s = site.island;
     <p class="lead">{s.lead}</p>
 
     <div class="viewer">
-      <div class="tabs" role="tablist" aria-label="Island pages">
+      <div class="tabs" role="tablist" aria-label={s.tablist}>
         {s.pages.map((p, i) => (
           <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`}
             aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-tab={p.id}>
@@ -18,19 +22,19 @@ const s = site.island;
           </button>
         ))}
       </div>
-      <div class="desk">
+      <div class="desk" data-lenis-prevent-touch>
         {s.pages.map((p, i) => (
           <figure role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
-            <img src={p.image} width={p.width} height={p.height} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+            <img src={islandSrc(lang, p.id as IslandMediaId)} width={media(p.id).width} height={media(p.id).height} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
           </figure>
         ))}
       </div>
-      <p class="swipe">Swipe the picture to see the whole page.</p>
+      <p class="swipe">{s.swipe}</p>
     </div>
 
     <div class="rest">
-      <div class="rest-text"><p class="tab-name">At rest</p><p>{s.rest.text}</p></div>
-      <figure class="desk"><img src={s.rest.image} width={s.rest.width} height={s.rest.height} alt={s.rest.alt} loading="lazy" decoding="async" /></figure>
+      <div class="rest-text"><p class="tab-name">{s.rest.tab}</p><p>{s.rest.text}</p></div>
+      <figure class="desk" data-lenis-prevent-touch><img src={islandSrc(lang, "rest")} width={ISLAND_MEDIA.rest.width} height={ISLAND_MEDIA.rest.height} alt={s.rest.alt} loading="lazy" decoding="async" /></figure>
     </div>
   </div>
 </section>

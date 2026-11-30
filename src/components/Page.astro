@@ -1,0 +1,38 @@
+---
+/** The whole landing page; every section reads its language from Astro.currentLocale. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import WorldStyles from "./WorldStyles.astro";
+import Hero from "./Hero.astro";
+import LangSuggest from "./LangSuggest.astro";
+import IslandPages from "./IslandPages.astro";
+import Worlds from "./Worlds.astro";
+import Games from "./Games.astro";
+import Measured from "./Measured.astro";
+import Setup from "./Setup.astro";
+import Download from "./Download.astro";
+import FAQ from "./FAQ.astro";
+import Footer from "./Footer.astro";
+import { langOf, DEFAULT_LANG } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+---
+
+<BaseLayout>
+  <WorldStyles />
+  <main>
+    <Hero />
+    {lang === DEFAULT_LANG && <LangSuggest />}
+    <IslandPages />
+    <Worlds />
+    <Games />
+    <Measured />
+    <Setup />
+    <FAQ />
+    <Download />
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { mountSmoothScroll } from "../scripts/smooth-scroll.ts";
+  mountSmoothScroll();
+</script>

@@ -1,24 +1,23 @@
 ---
 import "../styles/global.css";
 import { loadPlithRelease } from "../lib/plith-release.ts";
-import { site } from "../content/site.ts";
+import { copyFor } from "../content/index.ts";
+import { LANGS, DEFAULT_LANG, langOf, pathFor } from "../lib/langs.ts";
 
 export interface Props {
-  title?: string;
-  description?: string;
   image?: string;
-  canonical?: string;
 }
 
-const {
-  title = site.meta.title,
-  description = site.meta.description,
-  image = "/og-image.png",
-  canonical,
-} = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const meta = copyFor(lang).meta;
+const { title, description } = meta;
+const { image = "/og-image.png" } = Astro.props;
 
-const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
+const canonicalUrl = new URL(pathFor(lang), Astro.site).toString();
 const imageUrl = new URL(image, Astro.site).toString();
+const ogLocale = LANGS.find((l) => l.code === lang)?.ogLocale ?? "en_US";
+const tag = LANGS.find((l) => l.code === lang)?.tag ?? "en";
+const alternates = LANGS.map((l) => ({ code: l.tag, href: new URL(pathFor(l.code), Astro.site).toString() }));
 
 const release = await loadPlithRelease();
 
@@ -34,7 +33,8 @@ const jsonLd = {
     priceCurrency: "USD",
   },
   description,
-  url: "https://plith.app",
+  url: canonicalUrl,
+  inLanguage: lang,
   downloadUrl: release.downloadUrl,
   softwareVersion: release.version,
   license: "https://github.com/berkeerdo/Plith/blob/main/LICENSE",
@@ -52,7 +52,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={tag}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -61,6 +61,10 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.code} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(pathFor(DEFAULT_LANG), Astro.site).toString()} />
+    <meta property="og:locale" content={ogLocale} />
+    {LANGS.filter((l) => l.code !== lang).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

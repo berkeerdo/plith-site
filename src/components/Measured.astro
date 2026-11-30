@@ -1,6 +1,8 @@
 ---
-import { site } from "../content/site.ts";
-const s = site.measured;
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).measured;
 ---
 
 <section class="section measured" id="measured">
@@ -23,12 +25,12 @@ const s = site.measured;
 
     <div class="meter" data-meter>
       <div class="meter-head">
-        <p class="label">{s.meter.title}, ms · last 4 s</p>
+        <p class="label">{s.meter.axis}</p>
         <button type="button" class="btn btn-line run" data-meter-run>{s.meter.button}</button>
       </div>
       <div class="stage">
         <div class="chart">
-          <svg data-meter-svg role="img" aria-label="Frame times of this browser compared with Plith's 4.2 ms frame at 240 Hz">
+          <svg data-meter-svg role="img" aria-label={s.meter.chart}>
             <line class="grid" data-g="16.7"></line><line class="grid" data-g="4.2"></line>
             <text class="tick" data-t="16.7">16.7</text><text class="tick" data-t="4.2">4.2</text>
             <line class="plith" data-plith></line>
@@ -40,7 +42,7 @@ const s = site.measured;
       </div>
       <ul class="legend">
         <li><i class="k-browser"></i>{s.meter.browser}</li>
-        <li><i class="k-display"></i><span data-display-label>{s.meter.display}</span></li>
+        <li><i class="k-display"></i><span data-display-label data-template={s.meter.displayLive}>{s.meter.display}</span></li>
         <li><i class="k-plith"></i>{s.meter.plith}</li>
       </ul>
       <p class="note">{s.meter.note}</p>

@@ -1,8 +1,10 @@
 ---
 import WorldPrint from "./WorldPrint.astro";
-import { site } from "../content/site.ts";
 import { WORLDS } from "../lib/worlds.ts";
-const s = site.worlds;
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).worlds;
 ---
 
 <section class="section worlds" id="worlds">
@@ -23,7 +25,7 @@ const s = site.worlds;
           <span class="mini-cap" aria-hidden="true"></span>
           <div class="txt">
             <h3>{w.name}</h3>
-            <p>{w.blurb}.</p>
+            <p>{w.blurb[lang]}.</p>
           </div>
         </li>
       ))}

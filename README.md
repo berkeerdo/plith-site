@@ -16,7 +16,15 @@ Lives at **https://plith.app**.
   `theme.ini` in the app repo. `WorldStyles.astro` turns them into CSS variables and draws each
   world's print; `src/scripts/world-switch.ts` drops a new world from the top edge on one spring
   and remembers the pick in `localStorage`.
-- **Copy** lives in `src/content/site.ts`, every visible string in one typed module.
+- **Languages**: the app's eight (en, tr, de, fr, es, it, pt-BR, pl) through Astro i18n.
+  English stays at `/`, the others at `/<code>/` (`src/pages/[lang]/index.astro`). Copy is in
+  `src/content/<code>.ts`, each typed as `SiteCopy` (derived from `en.ts`), so a missing key
+  fails the type check; `scripts/copy-parity.mjs` checks array lengths, ids, placeholders and
+  em dashes. App terms come from the app's `crates/plith-core/src/lang/<code>.rs`, world
+  blurbs from each `theme.ini`, island renders from `docs/design/r7/lang-<code>`. On `/`, a
+  visitor whose browser prefers another language gets one dismissible offer; no redirect.
+- **Smooth scrolling**: Lenis (pinned), only for a fine pointer and never under reduced motion
+  (`src/scripts/smooth-scroll.ts`).
 - **Release facts** come from the GitHub API at build time (`src/lib/plith-release.ts`): version,
   setup URL and size. The fallback constant is bumped by hand with each release.
 - **Images are the product's own**: theme rasters from `crates/plith-core/themes`, English page
@@ -30,6 +38,7 @@ npm install
 npx astro dev --background   # http://localhost:4321
 npm run build                # writes dist/
 node scripts/structure-check.mjs
+node --experimental-strip-types scripts/copy-parity.mjs
 ```
 
 ## Deployment

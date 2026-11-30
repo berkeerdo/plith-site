@@ -1,6 +1,8 @@
 ---
-import { site } from "../content/site.ts";
-const s = site.faq;
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).faq;
 ---
 
 <section class="section faq" id="faq">

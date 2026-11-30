@@ -50,7 +50,8 @@ export function mountWorldSwitch(): void {
       r.setAttribute("aria-checked", String(on));
       r.tabIndex = on ? 0 : -1;
     });
-    if (blurb) blurb.textContent = WORLDS.find((w) => w.id === id)?.blurb ?? "";
+    // The blurb in the page's language is rendered on each radio; reuse it.
+    if (blurb) blurb.textContent = radios.find((r) => r.dataset.pick === id)?.dataset.blurb ?? "";
     if (save) try { localStorage.setItem(STORAGE_KEY, id); } catch { /* private mode: no memory, still works */ }
   };
 

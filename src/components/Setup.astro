@@ -1,6 +1,9 @@
 ---
-import { site } from "../content/site.ts";
-const s = site.setup;
+import { LANGS } from "../lib/langs.ts";
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).setup;
 ---
 
 <section class="section setup" id="setup">
@@ -17,7 +20,7 @@ const s = site.setup;
     </ol>
     <div class="langs">
       <p class="label">{s.languagesTitle}</p>
-      <ul>{s.languages.map((l) => <li>{l}</li>)}</ul>
+      <ul>{LANGS.map((l) => <li lang={l.tag}>{l.name}</li>)}</ul>
     </div>
   </div>
 </section>

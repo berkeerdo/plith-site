@@ -1,0 +1,44 @@
+---
+/** Language switch: a disclosure button with the eight languages, each linking to the same section. */
+import { LANGS, pathFor, type Lang } from "../lib/langs.ts";
+interface Props { lang: Lang; label: string }
+const { lang, label } = Astro.props;
+---
+
+<div class="lang" data-lang-menu>
+  <button type="button" class="lang-btn" aria-expanded="false" aria-controls="lang-list" aria-label={label} data-lang-toggle>
+    <span>{lang.toUpperCase()}</span><i aria-hidden="true"></i>
+  </button>
+  <ul id="lang-list" class="lang-list" hidden data-lang-list>
+    {LANGS.map((l) => (
+      <li><a href={pathFor(l.code)} hreflang={l.tag} lang={l.tag} data-lang-link={l.code} aria-current={l.code === lang ? "true" : undefined}>{l.name}</a></li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { mountLangMenu } from "../scripts/lang-menu.ts";
+  mountLangMenu();
+</script>
+
+<style>
+  .lang { position: relative; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 4px;
+    font: 500 12px var(--mono); letter-spacing: .1em;
+  }
+  .lang-btn:hover { border-color: currentColor; }
+  .lang-btn i { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--t-quick) var(--ease); }
+  .lang-btn[aria-expanded="true"] i { transform: translateY(1px) rotate(225deg); }
+  .lang-list {
+    position: absolute; right: 0; top: calc(100% + 8px); min-width: 180px; list-style: none; padding: 6px;
+    background: var(--night-2); color: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 18px 40px rgb(0 0 0 / .45);
+  }
+  .lang-list[hidden] { display: none; }
+  .lang-list a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 4px; text-decoration: none; font-size: 15px; }
+  .lang-list a:hover, .lang-list a:focus-visible { background: var(--night-3); outline-offset: -2px; }
+  .lang-list a[aria-current="true"] { color: var(--lime); }
+  .lang-list a[aria-current="true"]::after { content: ""; width: 8px; height: 8px; background: var(--lime); align-self: center; }
+</style>

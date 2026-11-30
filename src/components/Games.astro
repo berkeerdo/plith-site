@@ -1,6 +1,9 @@
 ---
-import { site } from "../content/site.ts";
-const s = site.games;
+import { copyFor } from "../content/index.ts";
+import { langOf } from "../lib/langs.ts";
+const lang = langOf(Astro.currentLocale);
+const s = copyFor(lang).games;
+const OSD = { device: "LOGITECH G733", value: "62" };
 ---
 
 <section class="section games" id="games">
@@ -11,14 +14,14 @@ const s = site.games;
       <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
     </div>
 
-    <figure class="screen" aria-label="Plith's volume readout drawn over a fullscreen game">
+    <figure class="screen" aria-label={s.figure}>
       <div class="scene" aria-hidden="true"><i class="sun"></i><i class="far"></i><i class="near"></i><i class="ground"></i></div>
       <div class="osd" aria-hidden="true">
-        <span class="dev">{s.osd.device}</span>
-        <span class="bar"><b style={`width:${s.osd.value}%`}></b></span>
-        <span class="val">{s.osd.value}</span>
+        <span class="dev">{OSD.device}</span>
+        <span class="bar"><b style={`width:${OSD.value}%`}></b></span>
+        <span class="val">{OSD.value}</span>
       </div>
-      <figcaption>Exclusive fullscreen · drawn by plith-osd.exe</figcaption>
+      <figcaption>{s.caption}</figcaption>
     </figure>
   </div>
 </section>
